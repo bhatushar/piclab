@@ -36,7 +36,7 @@ def as_date(value: Any) -> date | None:
     return date.fromisoformat(str(value))
 
 
-def to_album_root(row: Mapping[str, Any]) -> AlbumRoot:
+def to_album_root(row: Mapping[Any, Any]) -> AlbumRoot:
     return AlbumRoot(
         id=row["id"],
         label=row["label"],
@@ -48,7 +48,7 @@ def to_album_root(row: Mapping[str, Any]) -> AlbumRoot:
     )
 
 
-def to_album(row: Mapping[str, Any]) -> Album:
+def to_album(row: Mapping[Any, Any]) -> Album:
     return Album(
         id=row["id"],
         album_root_id=row["albumRoot"],
@@ -61,7 +61,7 @@ def to_album(row: Mapping[str, Any]) -> Album:
     )
 
 
-def to_media_item(row: Mapping[str, Any]) -> MediaItem:
+def to_media_item(row: Mapping[Any, Any]) -> MediaItem:
     return MediaItem(
         id=row["id"],
         album_id=row["album"],
@@ -75,7 +75,7 @@ def to_media_item(row: Mapping[str, Any]) -> MediaItem:
     )
 
 
-def to_tag(row: Mapping[str, Any]) -> Tag:
+def to_tag(row: Mapping[Any, Any]) -> Tag:
     return Tag(
         id=row["id"],
         parent_id=row["pid"],
@@ -85,7 +85,7 @@ def to_tag(row: Mapping[str, Any]) -> Tag:
     )
 
 
-def to_gps_point(row: Mapping[str, Any]) -> GpsPoint | None:
+def to_gps_point(row: Mapping[Any, Any]) -> GpsPoint | None:
     latitude = row["latitudeNumber"]
     longitude = row["longitudeNumber"]
     if latitude is None or longitude is None:
