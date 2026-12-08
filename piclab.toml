@@ -1,0 +1,6 @@
+[digikam]
+database = "digiKam/digikam4.db"
+
+[digikam.album_roots]
+# key can be a root id ("1") or a root label ("workspace")
+# workspace = "/Volumes/Photos/workspace"
