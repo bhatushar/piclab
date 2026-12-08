@@ -1,0 +1,24 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // Format files after the agent edits them. The built-in `uv` formatter is
+  // used for Python since this project builds with uv.
+  "formatter": true,
+
+  // Don't wake the agent for generated or vendored files.
+  "watcher": {
+    "ignore": [
+      ".venv/**",
+      "venv/**",
+      "__pycache__/**",
+      ".pytest_cache/**",
+      ".ruff_cache/**",
+      ".mypy_cache/**",
+      ".pytype/**",
+      "build/**",
+      "dist/**",
+      "*.egg-info/**",
+      "digiKam/**",
+    ],
+  },
+}

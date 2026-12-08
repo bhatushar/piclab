@@ -1,0 +1,14 @@
+[project]
+name = "piclab"
+version = "0.1.0"
+description = "A loose collection of python scripts for managing my photo/video library."
+readme = "README.md"
+requires-python = ">=3.15"
+dependencies = []
+
+[project.scripts]
+piclab = "piclab:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
