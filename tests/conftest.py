@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 from sqlalchemy.engine import Connection
 
+from piclab.digikam.repositories.tags import TagsRepository
 from piclab.digikam.schema import Tables, reflect_tables
 from piclab.sqlite import create_readonly_sqlite_engine
 
@@ -19,6 +20,7 @@ class RepositoryDatabase:
         self.engine = create_readonly_sqlite_engine(path)
         self.tables: Tables = reflect_tables(self.engine)
         self.connection: Connection = self.engine.connect()
+        self.tags = TagsRepository(self)
 
     def close(self) -> None:
         self.connection.close()
