@@ -1,3 +1,5 @@
+"""Read titles, descriptions, and headlines from digiKam comments."""
+
 from __future__ import annotations
 
 from collections import defaultdict
@@ -13,6 +15,7 @@ from ..schema import DEFAULT_COMMENT_LANGUAGE, CommentType
 if TYPE_CHECKING:
     from ..repositories._protocol import DatabaseLike
 
+# Only these comment types are exposed as title, description, and headline.
 _TEXT_TYPES = {
     int(CommentType.COMMENT),
     int(CommentType.HEADLINE),
@@ -21,7 +24,14 @@ _TEXT_TYPES = {
 
 
 class TextService:
+    """Read and select text metadata for items."""
+
     def __init__(self, db: DatabaseLike) -> None:
+        """Store the database handle.
+
+        Args:
+            db: Structural database interface.
+        """
         self._db = db
 
     def get(
@@ -30,6 +40,7 @@ class TextService:
         *,
         language: str | None = None,
     ) -> TextMetadata:
+        """Return text metadata for one item. Missing items yield empty text."""
         return self.get_bulk([item_id], language=language)[item_id]
 
     def get_bulk(
@@ -38,6 +49,20 @@ class TextService:
         *,
         language: str | None = None,
     ) -> dict[int, TextMetadata]:
+        """Return text metadata for many items.
+
+        digiKam can store multiple languages per comment type. This method
+        selects one row per type: the requested language if present, otherwise
+        the default language (``x-default``).
+
+        Args:
+            item_ids: Item ids to look up. Duplicates are ignored.
+            language: Preferred language code, or ``None`` for the default.
+
+        Returns:
+            A mapping from each unique id to :class:`TextMetadata`. Missing
+            items map to an empty value.
+        """
         ids = list(dict.fromkeys(item_ids))
         result: dict[int, TextMetadata] = {item_id: TextMetadata() for item_id in ids}
         if not ids:
@@ -62,6 +87,7 @@ class TextService:
                 if type_value not in _TEXT_TYPES:
                     continue
                 current = rows_by_item[row["imageid"]].get(type_value)
+                # Keep the best-ranked language for each comment type.
                 if current is None or _language_rank(row["language"], language) < _language_rank(
                     current["language"], language
                 ):
@@ -77,6 +103,7 @@ class TextService:
         return result
 
     def get_title(self, item_id: int, *, language: str | None = None) -> str | None:
+        """Return the title, or ``None``."""
         return self.get(item_id, language=language).title
 
     def get_description(
@@ -85,6 +112,7 @@ class TextService:
         *,
         language: str | None = None,
     ) -> str | None:
+        """Return the description, or ``None``."""
         return self.get(item_id, language=language).description
 
     def get_comment(
@@ -93,7 +121,7 @@ class TextService:
         *,
         language: str | None = None,
     ) -> str | None:
-        """Alias for get_description: digiKam's Comment type is the caption."""
+        """Return the description; digiKam's Comment type is the caption."""
         return self.get_description(item_id, language=language)
 
     def get_headline(
@@ -102,16 +130,19 @@ class TextService:
         *,
         language: str | None = None,
     ) -> str | None:
+        """Return the headline, or ``None``."""
         return self.get(item_id, language=language).headline
 
 
 def _language_rank(value: str | None, preferred: str | None) -> int:
+    """Rank a language row; lower is better."""
     if preferred is not None:
         return 0 if value == preferred else 1
     return 0 if value == DEFAULT_COMMENT_LANGUAGE else 1
 
 
 def _text(row: Any) -> str | None:
+    """Extract a comment value from a selected row, or ``None``."""
     if row is None:
         return None
     value = row["comment"]

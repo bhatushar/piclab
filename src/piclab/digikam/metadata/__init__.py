@@ -1,3 +1,5 @@
+"""Metadata services and public exports."""
+
 from .dates import DateTimeService, TimeZoneMode
 from .gps import GpsService
 from .service import MetadataService

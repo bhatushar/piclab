@@ -1,3 +1,5 @@
+"""Read GPS coordinates for media items."""
+
 from __future__ import annotations
 
 from collections.abc import Iterable
@@ -14,13 +16,25 @@ if TYPE_CHECKING:
 
 
 class GpsService:
+    """Look up decimal GPS coordinates and orientation data."""
+
     def __init__(self, db: DatabaseLike) -> None:
+        """Store the database handle.
+
+        Args:
+            db: Structural database interface.
+        """
         self._db = db
 
     def get(self, item_id: int) -> GpsPoint | None:
+        """Return an item's GPS point, or ``None``."""
         return self.get_bulk([item_id])[item_id]
 
     def get_bulk(self, item_ids: Iterable[int]) -> dict[int, GpsPoint | None]:
+        """Return GPS points for many items.
+
+        Missing rows and rows without numeric coordinates map to ``None``.
+        """
         ids = list(dict.fromkeys(item_ids))
         result: dict[int, GpsPoint | None] = {item_id: None for item_id in ids}
         if not ids:
