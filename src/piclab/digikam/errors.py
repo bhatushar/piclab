@@ -1,3 +1,9 @@
+"""Exceptions raised by the digiKam library.
+
+All errors derive from :class:`piclab.errors.PicLabError` so callers can catch
+piclab failures with one base type.
+"""
+
 from piclab.errors import PicLabError
 
 

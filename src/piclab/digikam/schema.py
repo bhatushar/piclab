@@ -1,3 +1,9 @@
+"""Reflect the digiKam schema, expose enums, and validate its version.
+
+digiKam owns the database schema. This module reflects the tables the library
+reads, checks that they exist, and verifies ``Settings.DBVersion``.
+"""
+
 from __future__ import annotations
 
 import logging
@@ -34,6 +40,8 @@ REQUIRED_TABLES: Final[tuple[str, ...]] = (
 
 
 class ImageStatus(IntEnum):
+    """digiKam item status stored in ``Images.status``."""
+
     UNDEFINED = 0
     VISIBLE = 1
     HIDDEN = 2
@@ -42,6 +50,8 @@ class ImageStatus(IntEnum):
 
 
 class ItemCategory(IntEnum):
+    """Media category stored in ``Images.category``."""
+
     UNDEFINED = 0
     IMAGE = 1
     VIDEO = 2
@@ -50,6 +60,8 @@ class ItemCategory(IntEnum):
 
 
 class AlbumRootType(IntEnum):
+    """Storage type stored in ``AlbumRoots.type``."""
+
     UNDEFINED = 0
     HARDWIRED = 1
     REMOVABLE = 2
@@ -57,6 +69,8 @@ class AlbumRootType(IntEnum):
 
 
 class CommentType(IntEnum):
+    """Comment kind stored in ``ImageComments.type``."""
+
     UNDEFINED = 0
     COMMENT = 1
     HEADLINE = 2
@@ -64,6 +78,8 @@ class CommentType(IntEnum):
 
 
 class DateSource(StrEnum):
+    """Which date column supplied a capture time."""
+
     CREATION = "creation"
     DIGITIZATION = "digitization"
     MODIFICATION = "modification"
@@ -71,6 +87,24 @@ class DateSource(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class Tables:
+    """Handles to the reflected tables used by the library.
+
+    Attributes:
+        metadata: Reflected SQLAlchemy metadata and escape hatch for other
+            tables.
+        album_roots: ``AlbumRoots`` table.
+        albums: ``Albums`` table.
+        images: ``Images`` table.
+        image_information: ``ImageInformation`` table.
+        image_positions: ``ImagePositions`` table.
+        image_comments: ``ImageComments`` table.
+        tags: ``Tags`` table.
+        tags_tree: ``TagsTree`` table.
+        image_tags: ``ImageTags`` table.
+        tag_properties: ``TagProperties`` table.
+        settings: ``Settings`` table.
+    """
+
     metadata: MetaData
     album_roots: Table
     albums: Table
@@ -86,7 +120,18 @@ class Tables:
 
 
 def reflect_tables(engine: Engine) -> Tables:
-    """Reflect the whole schema and return handles for the tables we use."""
+    """Reflect the whole schema and return handles for the tables we use.
+
+    Args:
+        engine: Read-only engine bound to the digiKam database.
+
+    Returns:
+        The reflected table handles.
+
+    Raises:
+        InvalidDatabaseError: If reflection fails or a required table is
+            missing.
+    """
     metadata = MetaData()
     try:
         metadata.reflect(bind=engine)
@@ -114,6 +159,18 @@ def reflect_tables(engine: Engine) -> Tables:
 
 
 def read_db_version(connection: Connection, tables: Tables) -> int:
+    """Read ``Settings.DBVersion`` and convert it to an integer.
+
+    Args:
+        connection: Open connection to the database.
+        tables: Reflected table handles.
+
+    Returns:
+        The reported schema version.
+
+    Raises:
+        InvalidDatabaseError: If the setting is missing or not an integer.
+    """
     raw = connection.execute(
         select(tables.settings.c.value).where(tables.settings.c.keyword == "DBVersion")
     ).scalar_one_or_none()
@@ -129,8 +186,18 @@ def read_db_version(connection: Connection, tables: Tables) -> int:
 def validate_db_version(version: int, *, strict: bool = True) -> None:
     """Accept known versions; reject newer ones when strict.
 
-    v17 only adds an unused ``ImageInformation.timeZone`` column, so older
-    schema versions are usable. A newer version may have incompatible changes.
+    Version 17 only adds an unused ``ImageInformation.timeZone`` column, so
+    older schema versions remain usable. A newer version may contain
+    incompatible changes.
+
+    Args:
+        version: Schema version read from the database.
+        strict: When true, raise for versions newer than supported. When
+            false, log a warning and continue.
+
+    Raises:
+        UnsupportedSchemaError: If the version is newer than supported and
+            ``strict`` is true.
     """
     if version > SUPPORTED_DB_VERSION:
         message = f"digiKam schema {version} is newer than supported version {SUPPORTED_DB_VERSION}"
