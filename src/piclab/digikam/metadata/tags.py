@@ -10,7 +10,8 @@ if TYPE_CHECKING:
 
 
 class TagDatabase(Protocol):
-    tags: TagsRepository
+    @property
+    def tags(self) -> TagsRepository: ...
 
 
 class TagService:

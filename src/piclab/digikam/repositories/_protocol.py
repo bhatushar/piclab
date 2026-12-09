@@ -8,7 +8,8 @@ from ..schema import Tables
 
 
 class DatabaseLike(Protocol):
-    tables: Tables
+    @property
+    def tables(self) -> Tables: ...
 
     @property
     def connection(self) -> Connection: ...

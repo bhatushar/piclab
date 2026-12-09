@@ -29,9 +29,14 @@ if TYPE_CHECKING:
 
 
 class MetadataDatabase(Protocol):
-    items: ItemsRepository
-    tags: TagsRepository
-    tables: Tables
+    @property
+    def items(self) -> ItemsRepository: ...
+
+    @property
+    def tags(self) -> TagsRepository: ...
+
+    @property
+    def tables(self) -> Tables: ...
 
     @property
     def connection(self) -> Connection: ...
