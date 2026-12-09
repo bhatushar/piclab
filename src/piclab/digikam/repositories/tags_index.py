@@ -1,3 +1,5 @@
+"""In-memory tag tree with paths and internal-tag filtering."""
+
 from __future__ import annotations
 
 import logging
@@ -13,12 +15,25 @@ logger = logging.getLogger(__name__)
 
 
 class TagIndex:
+    """A computed view of digiKam tags.
+
+    The index builds parent-child links, computes full paths, and marks
+    internal tags and all of their descendants. It is immutable after
+    construction.
+    """
+
     def __init__(
         self,
         tags: Iterable[Tag],
         *,
         internal_ids: Iterable[int] = (),
     ) -> None:
+        """Build the index from raw tags.
+
+        Args:
+            tags: Tags without computed paths or internal flags.
+            internal_ids: Tag ids marked internal by ``TagProperties``.
+        """
         self._raw = {tag.id: tag for tag in tags}
         self._children: dict[int, list[int]] = defaultdict(list)
         for tag in self._raw.values():
@@ -43,6 +58,8 @@ class TagIndex:
                 INTERNAL_TAG_ROOT_NAME,
             )
 
+        # Internal subtrees may be nested arbitrarily deep, so propagate the
+        # flag to every descendant, not just direct children.
         internal = set(seed)
         stack = list(seed)
         while stack:
@@ -64,13 +81,16 @@ class TagIndex:
         }
 
     def get(self, tag_id: int) -> Tag | None:
+        """Return a tag with its path and internal flag, or ``None``."""
         return self._tags.get(tag_id)
 
     def path(self, tag_id: int) -> tuple[str, ...] | None:
+        """Return a tag's full path, or ``None`` if it does not exist."""
         tag = self._tags.get(tag_id)
         return tag.path if tag is not None else None
 
     def all(self, *, include_internal: bool = True) -> list[Tag]:
+        """Return all tags sorted by path, optionally excluding internal tags."""
         return sorted(
             (tag for tag in self._tags.values() if include_internal or not tag.is_internal),
             key=tag_sort_key,
@@ -82,6 +102,7 @@ class TagIndex:
         *,
         include_internal: bool = True,
     ) -> list[Tag]:
+        """Return ancestors from the root down to the tag's parent."""
         result: list[Tag] = []
         tag = self._tags.get(tag_id)
         while tag is not None and tag.parent_id != 0:
@@ -98,6 +119,7 @@ class TagIndex:
         *,
         include_internal: bool = True,
     ) -> list[Tag]:
+        """Return all descendants sorted by path."""
         result: list[Tag] = []
         stack = list(self._children.get(tag_id, ()))
         while stack:
@@ -109,7 +131,7 @@ class TagIndex:
         return sorted(result, key=tag_sort_key)
 
     def tree(self, *, include_internal: bool = False) -> tuple[TagNode, ...]:
-        """Full tag forest, pruned to visible tags when requested."""
+        """Return the full tag forest, pruned to visible tags when requested."""
         keep = {tag.id for tag in self._tags.values() if include_internal or not tag.is_internal}
         return self._build_forest(keep)
 
@@ -119,7 +141,7 @@ class TagIndex:
         *,
         include_internal: bool = False,
     ) -> tuple[TagNode, ...]:
-        """Forest containing the given tags and the ancestors connecting them.
+        """Return a forest containing the given tags and connecting ancestors.
 
         When internal tags are excluded, a visible tag below an internal
         ancestor is attached to its nearest visible ancestor (or the root).
@@ -139,9 +161,11 @@ class TagIndex:
         return self._build_forest(keep)
 
     def _build_forest(self, keep: set[int]) -> tuple[TagNode, ...]:
+        """Build a forest from ``keep``, reparenting around excluded tags."""
         parent_of_kept: dict[int, int] = {}
         for tag_id in keep:
             parent_id = self._tags[tag_id].parent_id
+            # Walk past excluded ancestors so visible tags stay connected.
             while parent_id != 0 and parent_id not in keep:
                 parent = self._raw.get(parent_id)
                 if parent is None:
@@ -157,6 +181,7 @@ class TagIndex:
             ids.sort(key=lambda i: (self._tags[i].name.casefold(), i))
 
         def build(parent_id: int) -> tuple[TagNode, ...]:
+            """Recursively build nodes below ``parent_id``."""
             return tuple(
                 TagNode(tag=self._tags[tag_id], children=build(tag_id))
                 for tag_id in grouped.get(parent_id, ())
@@ -165,6 +190,7 @@ class TagIndex:
         return build(0)
 
     def _compute_path(self, tag_id: int) -> tuple[str, ...]:
+        """Walk parent links to build a path, raising on cycles."""
         parts: list[str] = []
         seen: set[int] = set()
         current = tag_id

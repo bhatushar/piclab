@@ -1,3 +1,10 @@
+"""Structural database interface used by repositories.
+
+Repositories need only reflected tables and a connection. Typing them against
+this protocol avoids an import cycle with ``DigiKamDatabase`` and lets tests
+use the fixture harness.
+"""
+
 from __future__ import annotations
 
 from typing import Protocol
@@ -8,8 +15,14 @@ from ..schema import Tables
 
 
 class DatabaseLike(Protocol):
-    @property
-    def tables(self) -> Tables: ...
+    """Minimal read-only database surface required by repositories."""
 
     @property
-    def connection(self) -> Connection: ...
+    def tables(self) -> Tables:
+        """Return the reflected table handles."""
+        ...
+
+    @property
+    def connection(self) -> Connection:
+        """Return a connection suitable for read-only queries."""
+        ...
