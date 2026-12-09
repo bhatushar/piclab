@@ -1,3 +1,5 @@
+"""Create SQLAlchemy engines that can only read SQLite databases."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -17,16 +19,34 @@ def create_readonly_sqlite_engine(
 ) -> Engine:
     """Open an existing SQLite database read-only.
 
-    ``mode=ro`` is the primary write barrier. ``PRAGMA query_only`` is applied
-    to every DB-API connection as defence in depth. ``immutable=True`` is only
-    for verified offline copies; never use it while digiKam may be running.
+    The engine combines several independent write barriers:
+
+    - SQLite URI mode ``ro`` rejects writes at the connection level.
+    - ``PRAGMA query_only`` is applied to every DB-API connection.
+    - ``NullPool`` avoids retaining connections or file handles.
+    - ``AUTOCOMMIT`` prevents implicit transactions.
+
+    Args:
+        path: Path to an existing SQLite database file.
+        timeout: Busy timeout in seconds. SQLite waits this long for a lock
+            instead of failing immediately.
+        immutable: Treat the file as immutable. Only use this for verified
+            offline copies; never while digiKam may be running.
+
+    Returns:
+        A SQLAlchemy engine configured for read-only access.
+
+    Raises:
+        FileNotFoundError: If ``path`` is not an existing file.
     """
     db_path = Path(path).expanduser().resolve()
     if not db_path.is_file():
         raise FileNotFoundError(db_path)
 
+    # ``mode=ro`` is the primary barrier; ``uri=true`` enables the URI syntax.
     query = "mode=ro&uri=true"
     if immutable:
+        # SQLite skips locking when immutable, so this is for static copies only.
         query += "&immutable=1"
 
     url = f"sqlite+pysqlite:///file:{quote(str(db_path), safe='/:')}?{query}"
@@ -40,6 +60,7 @@ def create_readonly_sqlite_engine(
 
     @event.listens_for(engine, "connect")
     def _configure(dbapi_connection: Any, _record: Any) -> None:
+        """Apply the read-only pragmas whenever a connection is opened."""
         cursor = dbapi_connection.cursor()
         try:
             cursor.execute("PRAGMA query_only = ON")
