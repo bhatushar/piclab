@@ -7,6 +7,9 @@ from pathlib import Path
 import pytest
 from sqlalchemy.engine import Connection
 
+from piclab.digikam.paths import PathResolver
+from piclab.digikam.repositories.albums import AlbumsRepository
+from piclab.digikam.repositories.items import ItemsRepository
 from piclab.digikam.repositories.tags import TagsRepository
 from piclab.digikam.schema import Tables, reflect_tables
 from piclab.sqlite import create_readonly_sqlite_engine
@@ -20,7 +23,10 @@ class RepositoryDatabase:
         self.engine = create_readonly_sqlite_engine(path)
         self.tables: Tables = reflect_tables(self.engine)
         self.connection: Connection = self.engine.connect()
+        self.albums = AlbumsRepository(self)
         self.tags = TagsRepository(self)
+        self.paths = PathResolver(self.albums.list_roots())
+        self.items = ItemsRepository(self, self.albums, self.paths)
 
     def close(self) -> None:
         self.connection.close()
