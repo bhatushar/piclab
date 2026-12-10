@@ -32,6 +32,9 @@ htmlcov/
 *.swp
 *.swo
 
+# Temporary OpenCode task plans and working notes
+.opencode/work/
+
 # OS files
 .DS_Store
 Thumbs.db

@@ -73,11 +73,11 @@ so their path is `None`.
 ```python
 metadata = db.metadata.get_item(42)
 if metadata is not None:
-    metadata.item          # MediaItem with resolved path
-    metadata.date          # DateTimeInfo or None
-    metadata.tags          # tuple[Tag, ...]
-    metadata.gps           # GpsPoint or None
-    metadata.text          # TextMetadata
+    metadata.item  # MediaItem with resolved path
+    metadata.date  # DateTimeInfo or None
+    metadata.tags  # tuple[Tag, ...]
+    metadata.gps  # GpsPoint or None
+    metadata.text  # TextMetadata
 ```
 
 `get_item()` always uses the original wall time for `metadata.date`. Request
@@ -175,7 +175,7 @@ print(text.title, text.description, text.headline)
 # Convenience accessors
 db.metadata.get_title(42)
 db.metadata.get_description(42)
-db.metadata.get_comment(42)    # alias for description
+db.metadata.get_comment(42)  # alias for description
 db.metadata.get_headline(42)
 ```
 

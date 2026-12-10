@@ -24,9 +24,6 @@ REQUIRED_DOCS = (
 
 PLAN_MARKERS = ("Implementation order", "LLD", "HLD")
 
-# Local scratch scripts are not part of the installed library.
-EXCLUDED_SOURCES = {SOURCE / "copy_exif_to_greycard_edit.py"}
-
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
 FENCE_RE = re.compile(r"```.*?```", re.DOTALL)
 
@@ -104,7 +101,7 @@ def test_every_source_module_is_referenced() -> None:
     missing = [
         path.relative_to(ROOT).as_posix()
         for path in sorted(SOURCE.rglob("*.py"))
-        if path not in EXCLUDED_SOURCES and path.relative_to(ROOT).as_posix() not in text
+        if path.relative_to(ROOT).as_posix() not in text
     ]
     assert not missing, f"Source modules missing from the docs: {missing}"
 
@@ -113,8 +110,6 @@ def test_source_modules_and_public_symbols_have_docstrings() -> None:
     """Source modules, public classes, functions, and methods must be documented."""
     missing: list[str] = []
     for path in sorted(SOURCE.rglob("*.py")):
-        if path in EXCLUDED_SOURCES:
-            continue
         tree = ast.parse(path.read_text(encoding="utf-8"))
         relative = path.relative_to(ROOT).as_posix()
         if ast.get_docstring(tree) is None:
