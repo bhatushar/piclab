@@ -1,18 +1,23 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING
 
 from piclab.digikam.metadata.service import MetadataService
 from piclab.digikam.models import BaseTag
 from piclab.digikam.schema import DateSource, ImageStatus
 
+if TYPE_CHECKING:
+    from .conftest import RepositoryDatabase
 
-def make_service(database: Any) -> MetadataService:
+
+def make_service(database: RepositoryDatabase) -> MetadataService:
     return MetadataService(database)
 
 
-def test_get_item_aggregates_metadata(repository_db: Any, library_root: Path) -> None:
+def test_get_item_aggregates_metadata(
+    repository_db: RepositoryDatabase, library_root: Path
+) -> None:
     metadata = make_service(repository_db).get_item(1)
 
     assert metadata is not None
@@ -27,7 +32,7 @@ def test_get_item_aggregates_metadata(repository_db: Any, library_root: Path) ->
     assert metadata.text.headline == "headline"
 
 
-def test_get_item_includes_trashed_items(repository_db: Any) -> None:
+def test_get_item_includes_trashed_items(repository_db: RepositoryDatabase) -> None:
     metadata = make_service(repository_db).get_item(3)
 
     assert metadata is not None
@@ -37,25 +42,25 @@ def test_get_item_includes_trashed_items(repository_db: Any) -> None:
     assert metadata.gps is None
 
 
-def test_get_item_missing(repository_db: Any) -> None:
+def test_get_item_missing(repository_db: RepositoryDatabase) -> None:
     assert make_service(repository_db).get_item(999) is None
 
 
-def test_get_item_can_include_internal_tags(repository_db: Any) -> None:
+def test_get_item_can_include_internal_tags(repository_db: RepositoryDatabase) -> None:
     metadata = make_service(repository_db).get_item(1, include_internal=True)
 
     assert metadata is not None
     assert [tag.id for tag in metadata.tags] == [10, 11, 5]
 
 
-def test_get_item_can_select_language(repository_db: Any) -> None:
+def test_get_item_can_select_language(repository_db: RepositoryDatabase) -> None:
     metadata = make_service(repository_db).get_item(2, language="fr")
 
     assert metadata is not None
     assert metadata.text.description == "bonjour"
 
 
-def test_get_item_by_path(repository_db: Any, library_root: Path) -> None:
+def test_get_item_by_path(repository_db: RepositoryDatabase, library_root: Path) -> None:
     service = make_service(repository_db)
 
     metadata = service.get_item_by_path(library_root / "trips" / "Goa" / "clip.mp4")
@@ -65,7 +70,7 @@ def test_get_item_by_path(repository_db: Any, library_root: Path) -> None:
     assert service.get_item_by_path(library_root / "missing.jpg") is None
 
 
-def test_date_delegation(repository_db: Any) -> None:
+def test_date_delegation(repository_db: RepositoryDatabase) -> None:
     service = make_service(repository_db)
 
     info = service.get_datetime_info(1)
@@ -76,7 +81,7 @@ def test_date_delegation(repository_db: Any) -> None:
     assert service.get_datetime_infos([1, 2])[1] is not None
 
 
-def test_tag_delegation(repository_db: Any) -> None:
+def test_tag_delegation(repository_db: RepositoryDatabase) -> None:
     service = make_service(repository_db)
 
     assert [tag.id for tag in service.get_tags(1)] == [5]
@@ -87,7 +92,7 @@ def test_tag_delegation(repository_db: Any) -> None:
     assert service.get_tags_base_bulk([1, 2])[2] == [BaseTag(id=5, name="Tushar Bhatt")]
 
 
-def test_gps_and_text_delegation(repository_db: Any) -> None:
+def test_gps_and_text_delegation(repository_db: RepositoryDatabase) -> None:
     service = make_service(repository_db)
 
     assert service.get_gps(1) is not None
@@ -100,7 +105,7 @@ def test_gps_and_text_delegation(repository_db: Any) -> None:
     assert service.get_headline(1) == "headline"
 
 
-def test_path_helpers(repository_db: Any, library_root: Path) -> None:
+def test_path_helpers(repository_db: RepositoryDatabase, library_root: Path) -> None:
     service = make_service(repository_db)
 
     assert service.find_item_id(library_root / "photo.jpg") == 1

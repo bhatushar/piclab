@@ -9,7 +9,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass
 from enum import IntEnum, StrEnum
-from typing import Final
+from typing import Final, cast
 
 from sqlalchemy import MetaData, Table, select
 from sqlalchemy.engine import Connection, Engine
@@ -178,7 +178,7 @@ def read_db_version(connection: Connection, tables: Tables) -> int:
     if raw is None:
         raise InvalidDatabaseError("Settings.DBVersion is missing")
     try:
-        return int(raw)
+        return int(cast("int | str", raw))
     except (TypeError, ValueError) as exc:
         raise InvalidDatabaseError(f"Invalid Settings.DBVersion: {raw!r}") from exc
 

@@ -1,15 +1,18 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING
 
 from piclab.digikam.metadata.text import TextService
 
+if TYPE_CHECKING:
+    from .conftest import RepositoryDatabase
 
-def make_service(database: Any) -> TextService:
+
+def make_service(database: RepositoryDatabase) -> TextService:
     return TextService(database)
 
 
-def test_get_text_metadata(repository_db: Any) -> None:
+def test_get_text_metadata(repository_db: RepositoryDatabase) -> None:
     text = make_service(repository_db).get(1)
 
     assert text.title == "title"
@@ -18,7 +21,7 @@ def test_get_text_metadata(repository_db: Any) -> None:
     assert text.headline == "headline"
 
 
-def test_prefers_x_default_language(repository_db: Any) -> None:
+def test_prefers_x_default_language(repository_db: RepositoryDatabase) -> None:
     text = make_service(repository_db).get(2)
 
     assert text.description == "hello"
@@ -26,13 +29,13 @@ def test_prefers_x_default_language(repository_db: Any) -> None:
     assert text.headline is None
 
 
-def test_explicit_language_overrides_default(repository_db: Any) -> None:
+def test_explicit_language_overrides_default(repository_db: RepositoryDatabase) -> None:
     text = make_service(repository_db).get(2, language="fr")
 
     assert text.description == "bonjour"
 
 
-def test_missing_text_metadata(repository_db: Any) -> None:
+def test_missing_text_metadata(repository_db: RepositoryDatabase) -> None:
     text = make_service(repository_db).get(999)
 
     assert text.title is None
@@ -40,7 +43,7 @@ def test_missing_text_metadata(repository_db: Any) -> None:
     assert text.headline is None
 
 
-def test_get_text_metadata_bulk(repository_db: Any) -> None:
+def test_get_text_metadata_bulk(repository_db: RepositoryDatabase) -> None:
     result = make_service(repository_db).get_bulk([1, 2, 999, 1])
 
     assert list(result) == [1, 2, 999]
@@ -49,7 +52,7 @@ def test_get_text_metadata_bulk(repository_db: Any) -> None:
     assert result[999].description is None
 
 
-def test_convenience_accessors(repository_db: Any) -> None:
+def test_convenience_accessors(repository_db: RepositoryDatabase) -> None:
     service = make_service(repository_db)
 
     assert service.get_title(1) == "title"

@@ -23,7 +23,6 @@ dist/
 htmlcov/
 
 # Type checking and linting
-.mypy_cache/
 .pytype/
 .ruff_cache/
 

@@ -22,6 +22,12 @@ class TagIndex:
     construction.
     """
 
+    _raw: dict[int, Tag]
+    _children: dict[int, list[int]]
+    _internal: set[int]
+    _paths: dict[int, tuple[str, ...]]
+    _tags: dict[int, Tag]
+
     def __init__(
         self,
         tags: Iterable[Tag],
@@ -35,7 +41,7 @@ class TagIndex:
             internal_ids: Tag ids marked internal by ``TagProperties``.
         """
         self._raw = {tag.id: tag for tag in tags}
-        self._children: dict[int, list[int]] = defaultdict(list)
+        self._children = defaultdict(list)
         for tag in self._raw.values():
             self._children[tag.parent_id].append(tag.id)
         for ids in self._children.values():

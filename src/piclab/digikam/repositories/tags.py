@@ -1,5 +1,7 @@
 """Query digiKam tags, tag assignments, and items carrying a tag."""
 
+# pyright: reportAny=false, reportExplicitAny=false
+# Reflected SQLite rows are dynamically typed.
 from __future__ import annotations
 
 from collections.abc import Iterable
@@ -19,6 +21,8 @@ if TYPE_CHECKING:
 
 class TagsRepository:
     """Read tags and their assignments."""
+
+    _db: DatabaseLike
 
     def __init__(self, db: DatabaseLike) -> None:
         """Store the database handle.

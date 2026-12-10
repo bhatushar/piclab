@@ -34,6 +34,8 @@ class TimeZoneMode(StrEnum):
 class DateTimeService:
     """Read capture dates and convert them to UTC on request."""
 
+    _db: DatabaseLike
+
     def __init__(self, db: DatabaseLike) -> None:
         """Store the database handle.
 

@@ -11,6 +11,7 @@ import os
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import cast
 
 from .errors import ConfigError
 
@@ -99,15 +100,13 @@ def load_config(path: str | os.PathLike[str] | None = None) -> PicLabConfig:
     """
     source = _config_source(path)
     try:
-        raw = tomllib.loads(source.read_text(encoding="utf-8"))
+        raw: dict[str, object] = tomllib.loads(source.read_text(encoding="utf-8"))
     except OSError as exc:
         raise ConfigError(f"Cannot read config file {source}: {exc}") from exc
     except tomllib.TOMLDecodeError as exc:
         raise ConfigError(f"Invalid TOML in {source}: {exc}") from exc
 
-    digikam_raw = raw.get("digikam")
-    if not isinstance(digikam_raw, dict):
-        raise ConfigError(f"{source} must contain a [digikam] table")
+    digikam_raw = _table(raw.get("digikam"), f"{source} must contain a [digikam] table")
 
     database_raw = digikam_raw.get("database")
     if not isinstance(database_raw, str) or not database_raw.strip():
@@ -133,9 +132,10 @@ def load_config(path: str | os.PathLike[str] | None = None) -> PicLabConfig:
     if not isinstance(strict_version, bool):
         raise ConfigError("[digikam].strict_version must be a boolean")
 
-    overrides_raw = digikam_raw.get("album_roots", {})
-    if not isinstance(overrides_raw, dict):
-        raise ConfigError("[digikam.album_roots] must be a table")
+    overrides_raw = _table(
+        digikam_raw.get("album_roots", {}),
+        "[digikam.album_roots] must be a table",
+    )
     overrides: dict[int | str, Path] = {}
     for key, value in overrides_raw.items():
         if not isinstance(value, str) or not value.strip():
@@ -176,6 +176,13 @@ def _config_source(path: str | os.PathLike[str] | None) -> Path:
             f"No {CONFIG_FILENAME} found. Create one with a [digikam] table or set {CONFIG_ENV}."
         )
     return found
+
+
+def _table(value: object, message: str) -> dict[str, object]:
+    """Return a TOML table, raising ``ConfigError`` for other value types."""
+    if not isinstance(value, dict):
+        raise ConfigError(message)
+    return cast("dict[str, object]", value)
 
 
 def _resolve_path(base: Path, value: str) -> Path:

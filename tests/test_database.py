@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sqlite3
 from pathlib import Path
+from typing import cast
 
 import pytest
 from sqlalchemy import select
@@ -37,7 +38,9 @@ def test_open_exposes_schema_and_services(
         assert db.items.get(1) is not None
         assert db.metadata.get_title(1) == "title"
         assert [root.id for root in db.albums.list_roots()] == [1]
-        assert db.paths.root_path(db.albums.get_root(1)) == library_root.resolve()
+        root = db.albums.get_root(1)
+        assert root is not None
+        assert db.paths.root_path(root) == library_root.resolve()
 
 
 def test_connection_is_reused(db_path: Path) -> None:
@@ -91,7 +94,7 @@ def test_execute_and_fetch_helpers(db_path: Path) -> None:
         assert one is not None
         assert one[0] == 1
 
-        scalar = db.fetch_scalar(select(images.c.name).where(images.c.id == 4))
+        scalar = cast("object", db.fetch_scalar(select(images.c.name).where(images.c.id == 4)))
         assert scalar == "aware.jpg"
 
         mappings = db.fetch_mappings(statement)

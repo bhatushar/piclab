@@ -1,5 +1,7 @@
 """Query digiKam media items and enrich them with filesystem paths."""
 
+# pyright: reportAny=false, reportExplicitAny=false
+# Reflected SQLite rows and select statements are dynamically typed.
 from __future__ import annotations
 
 from dataclasses import replace
@@ -33,6 +35,10 @@ _ORDERABLE_COLUMNS = {
 
 class ItemsRepository:
     """Read media items and attach resolved paths."""
+
+    _db: DatabaseLike
+    _albums: AlbumsRepository
+    _paths: PathResolver
 
     def __init__(
         self,

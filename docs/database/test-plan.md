@@ -181,7 +181,7 @@ Add coverage when a change touches one of these areas.
 ```sh
 uv run pytest
 uv run ruff check .
-uv run mypy src
+uv run basedpyright
 PICLAB_DIGIKAM_DB="$PWD/digiKam/digikam4.db" uv run pytest tests/test_integration.py
 ```
 

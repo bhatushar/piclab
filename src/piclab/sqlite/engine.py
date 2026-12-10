@@ -1,5 +1,7 @@
 """Create SQLAlchemy engines that can only read SQLite databases."""
 
+# pyright: reportAny=false, reportExplicitAny=false
+# SQLAlchemy's connection-event API exposes untyped DB-API connections.
 from __future__ import annotations
 
 from pathlib import Path

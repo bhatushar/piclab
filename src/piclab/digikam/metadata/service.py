@@ -61,6 +61,12 @@ class MetadataService:
     delegates item and path lookups to the repositories.
     """
 
+    _db: MetadataDatabase
+    dates: DateTimeService
+    tags: TagService
+    gps: GpsService
+    text: TextService
+
     def __init__(self, db: MetadataDatabase) -> None:
         """Create the metadata services.
 

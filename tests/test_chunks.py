@@ -10,7 +10,8 @@ def test_chunked_splits_values() -> None:
 
 
 def test_chunked_handles_empty_input() -> None:
-    assert list(chunked([], 3)) == []
+    empty: list[int] = []
+    assert list(chunked(empty, 3)) == []
 
 
 def test_chunked_rejects_non_positive_size() -> None:

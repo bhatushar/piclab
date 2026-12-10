@@ -173,7 +173,7 @@ def test_match_supports_unicode_and_spaces() -> None:
 
     match = resolver.match(
         "/photos/workspace/Album/Niharika-Shashank Engagement/"
-        "Gardenia Hotel Spa & Resort/photo 1.jpg"
+        + "Gardenia Hotel Spa & Resort/photo 1.jpg"
     )
 
     assert match is not None

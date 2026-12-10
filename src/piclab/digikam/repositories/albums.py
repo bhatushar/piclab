@@ -18,6 +18,8 @@ if TYPE_CHECKING:
 class AlbumsRepository:
     """Read album roots and albums from the database."""
 
+    _db: DatabaseLike
+
     def __init__(self, db: DatabaseLike) -> None:
         """Store the database handle.
 

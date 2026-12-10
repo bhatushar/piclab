@@ -1,5 +1,8 @@
 """Convert reflected database rows into library models."""
 
+# pyright: reportAny=false, reportExplicitAny=false
+# Reflected SQLite rows are dynamically typed; the model constructors and
+# tests provide the runtime safety here.
 from __future__ import annotations
 
 from collections.abc import Mapping

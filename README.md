@@ -75,7 +75,7 @@ only when you can supply a stored offset or an assumption such as
 ```sh
 uv run pytest
 uv run ruff check .
-uv run mypy src
+uv run basedpyright
 ```
 
 Real-database tests are skipped unless a path is provided:

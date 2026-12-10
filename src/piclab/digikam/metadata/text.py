@@ -1,5 +1,7 @@
 """Read titles, descriptions, and headlines from digiKam comments."""
 
+# pyright: reportAny=false, reportExplicitAny=false
+# Reflected SQLite rows are dynamically typed.
 from __future__ import annotations
 
 from collections import defaultdict
@@ -25,6 +27,8 @@ _TEXT_TYPES = {
 
 class TextService:
     """Read and select text metadata for items."""
+
+    _db: DatabaseLike
 
     def __init__(self, db: DatabaseLike) -> None:
         """Store the database handle.

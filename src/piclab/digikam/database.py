@@ -4,6 +4,8 @@
 repositories, and metadata services. It is the only entry point callers need.
 """
 
+# pyright: reportAny=false, reportExplicitAny=false
+# The generic query helpers expose SQLAlchemy's dynamically typed row values.
 from __future__ import annotations
 
 from collections.abc import Mapping
@@ -45,6 +47,17 @@ class DigiKamDatabase:
         db_version: Schema version reported by the database.
     """
 
+    path: Path
+    tables: Tables
+    db_version: int
+    _connection: Connection | None
+    _engine: Engine
+    _albums: AlbumsRepository
+    _paths: PathResolver
+    _items: ItemsRepository
+    _tags: TagsRepository
+    _metadata: MetadataService
+
     def __init__(
         self,
         path: str | Path,
@@ -74,7 +87,7 @@ class DigiKamDatabase:
             raise DatabaseNotFoundError(str(db_path))
 
         self.path = db_path
-        self._connection: Connection | None = None
+        self._connection = None
         self._engine = create_readonly_sqlite_engine(
             db_path,
             timeout=timeout,
@@ -82,7 +95,7 @@ class DigiKamDatabase:
         )
 
         try:
-            self.tables: Tables = reflect_tables(self._engine)
+            self.tables = reflect_tables(self._engine)
             with self._engine.connect() as connection:
                 self.db_version = read_db_version(connection, self.tables)
             validate_db_version(self.db_version, strict=strict_version)

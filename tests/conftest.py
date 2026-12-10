@@ -5,7 +5,7 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
-from sqlalchemy.engine import Connection
+from sqlalchemy.engine import Connection, Engine
 
 from piclab.digikam.paths import PathResolver
 from piclab.digikam.repositories.albums import AlbumsRepository
@@ -18,11 +18,20 @@ FIXTURES = Path(__file__).parent / "fixtures"
 
 
 class RepositoryDatabase:
+    path: Path
+    engine: Engine
+    tables: Tables
+    connection: Connection
+    albums: AlbumsRepository
+    tags: TagsRepository
+    paths: PathResolver
+    items: ItemsRepository
+
     def __init__(self, path: Path) -> None:
         self.path = path
         self.engine = create_readonly_sqlite_engine(path)
-        self.tables: Tables = reflect_tables(self.engine)
-        self.connection: Connection = self.engine.connect()
+        self.tables = reflect_tables(self.engine)
+        self.connection = self.engine.connect()
         self.albums = AlbumsRepository(self)
         self.tags = TagsRepository(self)
         self.paths = PathResolver(self.albums.list_roots())

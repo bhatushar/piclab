@@ -31,6 +31,9 @@ class PathResolver:
     longest matching root wins, so nested roots behave predictably.
     """
 
+    _roots: tuple[AlbumRoot, ...]
+    _roots_by_id: dict[int, AlbumRoot]
+
     def __init__(
         self,
         roots: Iterable[AlbumRoot],

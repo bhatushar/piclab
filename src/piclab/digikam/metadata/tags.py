@@ -23,6 +23,8 @@ class TagDatabase(Protocol):
 class TagService:
     """Return assigned tags with paths, ancestors, or bare names."""
 
+    _db: TagDatabase
+
     def __init__(self, db: TagDatabase) -> None:
         """Store the database handle.
 

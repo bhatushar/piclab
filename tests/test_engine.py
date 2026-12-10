@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sqlite3
 from pathlib import Path
+from typing import cast
 
 import pytest
 from sqlalchemy import text
@@ -24,7 +25,8 @@ def test_reads_existing_database(tmp_path: Path) -> None:
     engine = create_readonly_sqlite_engine(db_path)
     try:
         with engine.connect() as connection:
-            value = connection.execute(text("SELECT name FROM items")).scalar_one()
+            value = cast("object", connection.execute(text("SELECT name FROM items")).scalar_one())
+        assert isinstance(value, str)
         assert value == "photo.jpg"
     finally:
         engine.dispose()
@@ -62,7 +64,10 @@ def test_reads_wal_database_with_open_writer(tmp_path: Path) -> None:
         engine = create_readonly_sqlite_engine(db_path)
         try:
             with engine.connect() as connection:
-                value = connection.execute(text("SELECT name FROM items")).scalar_one()
+                value = cast(
+                    "object", connection.execute(text("SELECT name FROM items")).scalar_one()
+                )
+            assert isinstance(value, str)
             assert value == "photo.jpg"
         finally:
             engine.dispose()

@@ -45,8 +45,8 @@ def link_targets(path: Path) -> list[Path]:
     """Return resolved internal link targets found in a Markdown file."""
     text = strip_code_fences(path.read_text(encoding="utf-8"))
     targets: list[Path] = []
-    for raw in LINK_RE.findall(text):
-        target = raw.strip().strip("<>")
+    for match in LINK_RE.finditer(text):
+        target = match.group(1).strip().strip("<>")
         if not target or target.startswith("#"):
             continue
         if "://" in target or target.startswith("mailto:"):

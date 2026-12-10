@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from sqlalchemy import select
 
@@ -17,6 +17,8 @@ if TYPE_CHECKING:
 
 class GpsService:
     """Look up decimal GPS coordinates and orientation data."""
+
+    _db: DatabaseLike
 
     def __init__(self, db: DatabaseLike) -> None:
         """Store the database handle.
@@ -48,5 +50,5 @@ class GpsService:
                 .all()
             )
             for row in rows:
-                result[int(row["imageid"])] = to_gps_point(row)
+                result[cast("int", row["imageid"])] = to_gps_point(row)
         return result
