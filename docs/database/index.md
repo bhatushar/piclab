@@ -76,7 +76,7 @@ documented with docstrings rather than separate pages.
 
 | Source file | Role |
 | --- | --- |
-| `src/piclab/digikam/__init__.py` | Public facade and error exports. |
+| `src/piclab/digikam/__init__.py` | Public facade, error exports, and `TimeZoneMode`. |
 | `src/piclab/digikam/database.py` | `DigiKamDatabase` lifecycle and repositories. |
 | `src/piclab/digikam/errors.py` | digiKam-specific error hierarchy. |
 | `src/piclab/digikam/mapping.py` | Row-to-model conversion and date parsing. |

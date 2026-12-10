@@ -22,9 +22,13 @@ with DigiKamDatabase.from_config() as db:
 `DigiKamDatabase` is a context manager. `close()` is idempotent, and the
 connection is reopened lazily if the object is used after closing.
 
+The remaining examples assume `db` is an open `DigiKamDatabase` instance.
+
 ## Query items and albums
 
 ```python
+from piclab.digikam.schema import ItemCategory
+
 item = db.items.get(42)
 if item is not None:
     print(item.id, item.name, item.path, item.category)
@@ -66,7 +70,8 @@ db.albums.find_by_root_and_relative(1, "/trips/Goa")
 ```
 
 Resolved paths are `pathlib.Path` values. Trashed items often have no album,
-so their path is `None`.
+so their path is `None`. When album roots are nested, path matching uses the
+longest matching root.
 
 ## Aggregate metadata
 
@@ -146,8 +151,10 @@ for tag in db.metadata.get_tags_base(42):
     print(tag.id, tag.name)
 ```
 
-Internal digiKam tags are excluded by default. Pass `include_internal=True` to
-any tag API to include them.
+Internal digiKam tags are hidden by default in listing, search, tag-shape, and
+item-by-tag APIs. Pass `include_internal=True` to those APIs to include them.
+Direct id lookups such as `get_tag()` and `tag_path()` return the requested tag
+regardless.
 
 Repository-level queries:
 
@@ -203,10 +210,12 @@ named handle.
 ## Error handling
 
 ```python
+from piclab.errors import ConfigError
 from piclab.digikam import (
     AmbiguousPathError,
     DatabaseNotFoundError,
     InvalidDatabaseError,
+    TagCycleError,
     TimezoneUnavailableError,
     UnsupportedSchemaError,
 )
@@ -214,11 +223,15 @@ from piclab.digikam import (
 
 | Situation | Error |
 | --- | --- |
+| Config file is missing or invalid | `ConfigError` |
 | Database path does not exist | `DatabaseNotFoundError` |
 | Required digiKam tables are missing | `InvalidDatabaseError` |
 | Schema is newer than supported | `UnsupportedSchemaError` |
 | A path matches multiple items | `AmbiguousPathError` |
+| The tag parent chain contains a cycle | `TagCycleError` |
 | UTC requested without an offset or assumption | `TimezoneUnavailableError` |
+
+The full taxonomy is in [Design](design.md#error-taxonomy).
 
 For a newer schema, either upgrade the library or open with
 `strict_version=False`, accepting that newer columns may be unhandled.

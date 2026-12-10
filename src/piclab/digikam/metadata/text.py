@@ -139,9 +139,17 @@ class TextService:
 
 
 def _language_rank(value: str | None, preferred: str | None) -> int:
-    """Rank a language row; lower is better."""
+    """Rank a language row; lower is better.
+
+    The requested language wins, followed by digiKam's default language, then
+    any other language. Without a request, the default language wins.
+    """
     if preferred is not None:
-        return 0 if value == preferred else 1
+        if value == preferred:
+            return 0
+        if value == DEFAULT_COMMENT_LANGUAGE:
+            return 1
+        return 2
     return 0 if value == DEFAULT_COMMENT_LANGUAGE else 1
 
 

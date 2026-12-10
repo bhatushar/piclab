@@ -32,6 +32,7 @@ REQUIRED_TABLES: Final[tuple[str, ...]] = (
     "ImagePositions",
     "ImageComments",
     "Tags",
+    # Part of the core schema; the tag hierarchy itself is read from Tags.pid.
     "TagsTree",
     "ImageTags",
     "TagProperties",

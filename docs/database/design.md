@@ -56,7 +56,8 @@ flowchart TD
 - Repositories depend on the structural `DatabaseLike` protocol in
   `src/piclab/digikam/repositories/_protocol.py`, not on the concrete facade.
 - Metadata services depend on repositories or narrow protocols.
-- `DigiKamDatabase` is the composition root and the only public entry point.
+- `DigiKamDatabase` is the composition root and the only public database entry
+  point.
 
 The narrow protocols keep repositories testable with the fixture harness and
 avoid import cycles.
@@ -85,7 +86,10 @@ Any attempted write raises `sqlalchemy.exc.OperationalError`.
 
 `src/piclab/digikam/schema.py` reflects the whole schema once per facade.
 
-- `REQUIRED_TABLES` lists every table the library reads.
+- `REQUIRED_TABLES` lists the core digiKam tables that must exist before the
+  library opens a database. It is an integrity check rather than a list of
+  every table that is queried: `TagsTree` is required, but the tag hierarchy is
+  built from `Tags.pid`.
 - Missing tables raise `InvalidDatabaseError`.
 - `Settings.DBVersion` supplies the schema version.
 - Version 17 is the tested schema.

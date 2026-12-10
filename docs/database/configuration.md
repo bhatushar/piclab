@@ -50,8 +50,9 @@ Validation rules:
 3. The nearest `piclab.toml` found while walking up from the working
    directory.
 
-The upward search stops after checking a directory that contains
-`pyproject.toml`, so a config in an unrelated ancestor is never used.
+The upward search checks each directory for `piclab.toml` and stops after
+checking a directory that contains `pyproject.toml`, so a config in an
+unrelated ancestor is never used.
 
 ## Environment variables
 

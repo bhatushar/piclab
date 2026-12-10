@@ -72,7 +72,7 @@ These use a generated SQLite database that mirrors the used digiKam schema.
 Run them with:
 
 ```sh
-PICLAB_DIGIKAM_DB="$PWD/digiKam/digikam4.db" uv run pytest tests/test_integration.py
+PICLAB_DIGIKAM_DB="$PWD/digiKam/digikam4.db" uv run --locked pytest tests/test_integration.py
 ```
 
 ### Documentation guard
@@ -107,7 +107,7 @@ library path before execution.
 | --- | --- |
 | 1 `photo.jpg` | Visible image, creation date, assigned tag, internal tags, GPS. |
 | 2 `clip.mp4` | Video, nested album, default and French comments, no numeric GPS. |
-| 3 `trashed.jpg` | Trashed item with `album = NULL`; only a creation date. |
+| 3 `trashed.jpg` | Trashed item with `album = NULL`; only a creation date among the date candidates, plus a tag assignment. |
 | 4 `aware.jpg` | Stored offset `+05:30`; deep tag `Album/Trip`. |
 | 5 `nodate.jpg` | No `ImageInformation` row; modification-date fallback. |
 
@@ -152,6 +152,7 @@ The tag fixture includes:
 - Visible tags below internal ancestors.
 - Trashed items with no album path.
 - Case-insensitive paths with ambiguous matches.
+- Unicode and space-containing album and root paths.
 - Empty id lists.
 - Newer schema versions with `strict_version` on and off.
 
@@ -159,10 +160,10 @@ The tag fixture includes:
 
 The suite does not currently cover:
 
-- Concurrent readers or readers while digiKam is actively writing.
+- Simultaneous reads while digiKam is actively writing. WAL opening and write
+  rejection are covered, but not concurrent mutation during a read.
 - Corrupted database files beyond missing tables and invalid versions.
 - Large-library performance or memory benchmarks.
-- Non-ASCII filesystem paths.
 - Every possible digiKam schema version.
 
 Add coverage when a change touches one of these areas.
@@ -179,10 +180,12 @@ Add coverage when a change touches one of these areas.
 ## Definition of done
 
 ```sh
-uv run pytest
-uv run ruff check .
-uv run basedpyright
-PICLAB_DIGIKAM_DB="$PWD/digiKam/digikam4.db" uv run pytest tests/test_integration.py
+uv sync --locked
+uv run --locked pytest
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+uv run --locked basedpyright
+PICLAB_DIGIKAM_DB="$PWD/digiKam/digikam4.db" uv run --locked pytest tests/test_integration.py
 ```
 
 All non-integration tests pass, integration tests pass when the environment

@@ -32,6 +32,12 @@ Future scripts should add their own folder, for example
 1. [Test plan](database/test-plan.md)
 2. [Design](database/design.md) for architectural constraints
 
+## Decisions
+
+Architecture decisions that are costly to reverse or that future maintainers
+could reasonably question are recorded as ADRs in
+[Decisions](decisions/index.md).
+
 ## Documentation conventions
 
 - Documentation is grouped by meaning, not by source file.

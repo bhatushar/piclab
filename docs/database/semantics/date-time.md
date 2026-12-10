@@ -94,7 +94,7 @@ In the observed digiKam database most values are naive, and
 `datetime.tzinfo` instance. The wall time is interpreted in that zone and then
 converted to UTC.
 
-- Unknown zone names raise `TimezoneUnavailableError`.
+- Unknown zone names raise `TimezoneUnavailableError`, even when `strict=False`.
 - `assume_tz` with `ORIGINAL` mode raises `ValueError`.
 - Passing an explicit `tzinfo` avoids global timezone lookups.
 
@@ -124,7 +124,7 @@ utc = db.metadata.get_datetime(
     assume_tz="Asia/Kolkata",
 )
 
-# Bulk, tolerating unknown zones.
+# Bulk, tolerating naive items without an assumption.
 values = db.metadata.get_datetimes([1, 2, 3], timezone="utc", strict=False)
 ```
 

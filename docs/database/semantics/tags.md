@@ -45,8 +45,9 @@ of an internal seed is marked internal, because internal subtrees can be nested
 arbitrarily deep.
 
 If neither source exists, the library logs a warning and treats no tags as
-internal. General tag APIs exclude internal tags by default; pass
-`include_internal=True` to include them.
+internal. Listing, search, tag-shape, and item-by-tag APIs hide internal tags
+by default; pass `include_internal=True` to include them. Direct id lookups
+such as `get_tag()` and `tag_path()` return the requested tag regardless.
 
 ## Output shapes
 
@@ -97,7 +98,7 @@ display or simple name matching.
 
 | Method | Behaviour |
 | --- | --- |
-| `list_tags()` | All tags as flat `Tag` objects. |
+| `list_tags()` | All visible tags by default, as flat `Tag` objects. |
 | `tree()` | Full visible tag forest. |
 | `get_tag(tag_id)` | One tag with path and internal flag. |
 | `tag_path(tag_id)` | Full path tuple, or `None`. |

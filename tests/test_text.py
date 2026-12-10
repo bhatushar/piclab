@@ -35,6 +35,12 @@ def test_explicit_language_overrides_default(repository_db: RepositoryDatabase) 
     assert text.description == "bonjour"
 
 
+def test_missing_language_falls_back_to_default(repository_db: RepositoryDatabase) -> None:
+    text = make_service(repository_db).get(2, language="en")
+
+    assert text.description == "hello"
+
+
 def test_missing_text_metadata(repository_db: RepositoryDatabase) -> None:
     text = make_service(repository_db).get(999)
 
