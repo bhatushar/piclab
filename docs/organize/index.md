@@ -166,6 +166,31 @@ planner:
   as orphan candidates, and records `--keep-orphans`;
 - records required day-folder renames, unknown files, and leftover source files.
 
+## Execution and journal
+
+`src/piclab/organize/executor.py` applies the plan and owns every mutation:
+
+1. Create `library/`, `collection/`, and `.piclab-organize/`.
+2. Write the initial journal atomically with source sizes and a plan hash.
+3. Recheck each source, create destination directories, and move files with
+   `os.replace`. A destination that already exists is never overwritten.
+4. For a file needed in both places, copy it to a temporary file in the
+   destination directory, fsync, verify size and SHA-256, rename it into the
+   library, then move the original into `collection/.../exports/`.
+5. Delete confirmed orphan sidecars only after a unit's destinations are in
+   place.
+6. Remove empty source directories bottom-up, keeping output roots, the journal
+   directory, `ROOT`, and directories that still contain files.
+7. Delete the journal after a fully successful run.
+
+The journal lives at `<root>/.piclab-organize/journal.json` and records the
+schema version, root, configuration and database diagnostics, plan hash,
+options, per-unit source sizes, actions, statuses, and copied-file hashes. It is
+written with a temporary file and `os.replace`. On failure or interruption the
+journal and source files are kept for `--resume`; a missing, invalid,
+incompatible, or changed-plan journal is rejected. Cross-device moves raise
+`CrossDeviceMoveError` instead of falling back to copy-delete.
+
 ## Code map
 
 | Source file | Role |
@@ -180,6 +205,7 @@ planner:
 | `src/piclab/organize/naming.py` | Label sanitization, canonical names, role markers, and sequence allocation. |
 | `src/piclab/organize/routing.py` | Library and collection directories, final exports, and master sets. |
 | `src/piclab/organize/planner.py` | Decision data and deterministic plan construction. |
+| `src/piclab/organize/executor.py` | Atomic moves, verified copies, journal, resume, and cleanup. |
 
 ## Limitations and future enhancements
 
