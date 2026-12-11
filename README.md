@@ -81,7 +81,7 @@ uv run basedpyright
 Real-database tests are skipped unless a path is provided:
 
 ```sh
-PICLAB_DIGIKAM_DB="$PWD/digiKam/digikam4.db" uv run pytest tests/test_integration.py
+PICLAB_DIGIKAM_DB="$PWD/digiKam/digikam4.db" uv run pytest tests/digikam/test_integration.py
 ```
 
 ## Project layout

@@ -65,7 +65,7 @@ unrelated ancestor is never used.
 is relative. This makes it convenient for tests and ad-hoc runs:
 
 ```sh
-PICLAB_DIGIKAM_DB="$PWD/digiKam/digikam4.db" uv run pytest tests/test_integration.py
+PICLAB_DIGIKAM_DB="$PWD/digiKam/digikam4.db" uv run pytest tests/digikam/test_integration.py
 ```
 
 ## Album-root overrides

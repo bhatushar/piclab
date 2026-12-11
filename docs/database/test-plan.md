@@ -36,33 +36,33 @@ Pure or near-pure behaviour:
 - `tests/test_config.py`: discovery, precedence, validation, path resolution,
   album-root overrides.
 - `tests/test_engine.py`: read-only engine behaviour, including WAL mode.
-- `tests/test_mapping.py`: row conversion and date parsing.
-- `tests/test_paths.py`: path matching and normalization.
-- `tests/test_chunks.py`: id chunking.
-- `tests/test_schema.py`: reflection, enums, and version validation.
+- `tests/digikam/test_mapping.py`: row conversion and date parsing.
+- `tests/digikam/test_paths.py`: path matching and normalization.
+- `tests/digikam/test_chunks.py`: id chunking.
+- `tests/digikam/test_schema.py`: reflection, enums, and version validation.
 - `tests/test_package.py`: package import smoke test.
 
 ### Fixture-backed tests
 
 These use a generated SQLite database that mirrors the used digiKam schema.
 
-- `tests/test_albums.py`: roots, albums, case-insensitive lookup, ambiguity.
-- `tests/test_items.py`: lookup, filters, ordering, path enrichment, hashes.
-- `tests/test_tag_index.py`: paths, internal propagation, forest building,
+- `tests/digikam/test_albums.py`: roots, albums, case-insensitive lookup, ambiguity.
+- `tests/digikam/test_items.py`: lookup, filters, ordering, path enrichment, hashes.
+- `tests/digikam/test_tag_index.py`: paths, internal propagation, forest building,
   cycles, ancestors, descendants.
-- `tests/test_tags.py`: repository queries, assignment lookups, item-by-tag.
-- `tests/test_tag_shapes.py`: flat, nested, and base shapes.
-- `tests/test_dates.py`: fallback chain, original mode, UTC, `assume_tz`,
+- `tests/digikam/test_tags.py`: repository queries, assignment lookups, item-by-tag.
+- `tests/digikam/test_tag_shapes.py`: flat, nested, and base shapes.
+- `tests/digikam/test_dates.py`: fallback chain, original mode, UTC, `assume_tz`,
   bulk strictness, missing items.
-- `tests/test_gps.py`: coordinates, missing numeric values, bulk results.
-- `tests/test_text.py`: comment types, language preference, bulk results.
-- `tests/test_metadata.py`: aggregate metadata and delegation.
-- `tests/test_database.py`: facade lifecycle, config factory, root overrides,
+- `tests/digikam/test_gps.py`: coordinates, missing numeric values, bulk results.
+- `tests/digikam/test_text.py`: comment types, language preference, bulk results.
+- `tests/digikam/test_metadata.py`: aggregate metadata and delegation.
+- `tests/digikam/test_database.py`: facade lifecycle, config factory, root overrides,
   raw query helpers, schema rejection.
 
 ### Real-database tests
 
-`tests/test_integration.py` runs only when `PICLAB_DIGIKAM_DB` is set.
+`tests/digikam/test_integration.py` runs only when `PICLAB_DIGIKAM_DB` is set.
 
 - Confirms the database version.
 - Reads an item, its date, and its tags.
@@ -72,7 +72,7 @@ These use a generated SQLite database that mirrors the used digiKam schema.
 Run them with:
 
 ```sh
-PICLAB_DIGIKAM_DB="$PWD/digiKam/digikam4.db" uv run --locked pytest tests/test_integration.py
+PICLAB_DIGIKAM_DB="$PWD/digiKam/digikam4.db" uv run --locked pytest tests/digikam/test_integration.py
 ```
 
 ### Documentation guard
@@ -88,7 +88,7 @@ PICLAB_DIGIKAM_DB="$PWD/digiKam/digikam4.db" uv run --locked pytest tests/test_i
 
 ## Fixtures
 
-`tests/conftest.py` provides:
+`tests/digikam/conftest.py` provides:
 
 | Fixture | Purpose |
 | --- | --- |
@@ -123,21 +123,21 @@ The tag fixture includes:
 | Area | Primary tests |
 | --- | --- |
 | Config discovery and validation | `tests/test_config.py` |
-| Read-only engine | `tests/test_engine.py`, `tests/test_integration.py` |
-| Schema reflection and versions | `tests/test_schema.py`, `tests/test_database.py` |
-| Row mapping and date parsing | `tests/test_mapping.py` |
-| Path resolution | `tests/test_paths.py`, `tests/test_items.py`, `tests/test_albums.py` |
-| Id chunking | `tests/test_chunks.py` plus bulk tests |
-| Albums and roots | `tests/test_albums.py` |
-| Items and filters | `tests/test_items.py` |
-| Tag index and internal tags | `tests/test_tag_index.py` |
-| Tag repository | `tests/test_tags.py` |
-| Tag output shapes | `tests/test_tag_shapes.py` |
-| Capture dates and timezones | `tests/test_dates.py` |
-| GPS | `tests/test_gps.py` |
-| Text and languages | `tests/test_text.py` |
-| Aggregate metadata | `tests/test_metadata.py` |
-| Facade and config factory | `tests/test_database.py` |
+| Read-only engine | `tests/test_engine.py`, `tests/digikam/test_integration.py` |
+| Schema reflection and versions | `tests/digikam/test_schema.py`, `tests/digikam/test_database.py` |
+| Row mapping and date parsing | `tests/digikam/test_mapping.py` |
+| Path resolution | `tests/digikam/test_paths.py`, `tests/digikam/test_items.py`, `tests/digikam/test_albums.py` |
+| Id chunking | `tests/digikam/test_chunks.py` plus bulk tests |
+| Albums and roots | `tests/digikam/test_albums.py` |
+| Items and filters | `tests/digikam/test_items.py` |
+| Tag index and internal tags | `tests/digikam/test_tag_index.py` |
+| Tag repository | `tests/digikam/test_tags.py` |
+| Tag output shapes | `tests/digikam/test_tag_shapes.py` |
+| Capture dates and timezones | `tests/digikam/test_dates.py` |
+| GPS | `tests/digikam/test_gps.py` |
+| Text and languages | `tests/digikam/test_text.py` |
+| Aggregate metadata | `tests/digikam/test_metadata.py` |
+| Facade and config factory | `tests/digikam/test_database.py` |
 | Documentation structure | `tests/test_docs.py` |
 
 ## Edge cases covered
@@ -185,7 +185,7 @@ uv run --locked pytest
 uv run --locked ruff check .
 uv run --locked ruff format --check .
 uv run --locked basedpyright
-PICLAB_DIGIKAM_DB="$PWD/digiKam/digikam4.db" uv run --locked pytest tests/test_integration.py
+PICLAB_DIGIKAM_DB="$PWD/digiKam/digikam4.db" uv run --locked pytest tests/digikam/test_integration.py
 ```
 
 All non-integration tests pass, integration tests pass when the environment

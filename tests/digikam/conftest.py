@@ -14,7 +14,7 @@ from piclab.digikam.repositories.tags import TagsRepository
 from piclab.digikam.schema import Tables, reflect_tables
 from piclab.sqlite import create_readonly_sqlite_engine
 
-FIXTURES = Path(__file__).parent / "fixtures"
+FIXTURES = Path(__file__).parent.parent / "fixtures"
 
 
 class RepositoryDatabase:
