@@ -66,7 +66,7 @@ documented with docstrings rather than separate pages.
 
 | Source file | Role |
 | --- | --- |
-| `src/piclab/__init__.py` | Package entry point and placeholder CLI. |
+| `src/piclab/__init__.py` | Package entry point and forwarding CLI wrapper. |
 | `src/piclab/config.py` | `piclab.toml` discovery, parsing, and validation. |
 | `src/piclab/errors.py` | Shared `PicLabError` base class. |
 | `src/piclab/sqlite/__init__.py` | SQLite helper exports. |

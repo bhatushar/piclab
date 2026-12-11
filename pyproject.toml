@@ -9,7 +9,7 @@ dependencies = [
 ]
 
 [project.scripts]
-piclab = "piclab:main"
+piclab = "piclab.cli:main"
 
 [dependency-groups]
 dev = [

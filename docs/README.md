@@ -9,6 +9,7 @@ database library.
 | Subsystem | Contents |
 | --- | --- |
 | [Database library](database/index.md) | Read-only digiKam access: design, usage, configuration, semantics, and tests. |
+| [Media organizer](organize/index.md) | `piclab organize`: discovery, metadata resolution, planning, and safe execution. |
 
 Future scripts should add their own folder, for example
 `docs/scripts/<script-name>/`, and register it in this index.
@@ -31,6 +32,11 @@ Future scripts should add their own folder, for example
 
 1. [Test plan](database/test-plan.md)
 2. [Design](database/design.md) for architectural constraints
+
+### Use the media organizer
+
+1. [Media organizer overview](organize/index.md)
+2. [Configuration](database/configuration.md) for database settings
 
 ## Decisions
 

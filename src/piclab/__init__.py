@@ -1,6 +1,8 @@
 """piclab package entry point."""
 
+from .cli import main as _main
 
-def main() -> None:
-    """Run the placeholder command-line entry point."""
-    print("Hello from piclab!")
+
+def main() -> int:
+    """Run the piclab command-line entry point."""
+    return _main()
