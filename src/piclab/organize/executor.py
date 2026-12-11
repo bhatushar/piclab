@@ -31,7 +31,7 @@ from .errors import (
     OrganizeError,
 )
 from .models import SourceFile, source_member_key
-from .planner import ActionKind, OrganizePlan, PlanAction, PlannedUnit
+from .planner import ActionKind, DirectoryRename, OrganizePlan, PlanAction, PlannedUnit
 
 JOURNAL_DIRECTORY: Final[str] = ".piclab-organize"
 """Journal directory created directly below the workspace root."""
@@ -173,6 +173,7 @@ def execute_plan(
             raise JournalError(
                 f"An interrupted journal already exists at {path}; rerun with --resume"
             )
+        _apply_directory_renames(plan.directory_renames)
         journal = _create_journal(
             plan,
             config_source=config_source,
@@ -182,21 +183,85 @@ def execute_plan(
         _ensure_output_roots(root)
         _write_journal(path, journal)
 
+    if resume:
+        _ensure_journal_units(journal, plan)
+    applied = _apply_journal(journal, path, resume=resume)
+    return ExecutionResult(
+        copied=applied.copied,
+        moved=applied.moved,
+        deleted_orphans=applied.deleted_orphans,
+        removed_directories=applied.removed_directories,
+        remaining_directories=applied.remaining_directories,
+    )
+
+
+def resume_execution(root: str | Path) -> ExecutionResult:
+    """Resume an interrupted run directly from its journal.
+
+    Unlike :func:`execute_plan`, this does not require rediscovering sources or
+    rebuilding a plan. It is the safe path after some units have already moved:
+    the journal already records every remaining action and orphan decision.
+
+    Args:
+        root: Workspace root containing ``.piclab-organize/journal.json``.
+
+    Returns:
+        Counts of completed work and the source-directory cleanup result.
+
+    Raises:
+        CrossDeviceMoveError: If a move crosses filesystem boundaries.
+        DestinationConflictError: If a destination unexpectedly exists.
+        ExecutionError: If a source is missing or a filesystem operation fails.
+        IntegrityError: If copy, move, or resume verification fails.
+        JournalError: If the journal is missing, invalid, or incompatible.
+    """
+    workspace = Path(root).expanduser().resolve()
+    _require_workspace(workspace)
+    path = journal_path(workspace)
+    journal = _read_journal(path, workspace)
+    applied = _apply_journal(journal, path, resume=True)
+    return ExecutionResult(
+        copied=applied.copied,
+        moved=applied.moved,
+        deleted_orphans=applied.deleted_orphans,
+        removed_directories=applied.removed_directories,
+        remaining_directories=applied.remaining_directories,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class _Applied:
+    """Counts produced by the shared journal application loop."""
+
+    copied: int
+    moved: int
+    deleted_orphans: int
+    removed_directories: tuple[Path, ...]
+    remaining_directories: tuple[Path, ...]
+
+
+def _ensure_journal_units(journal: _Journal, plan: OrganizePlan) -> None:
+    """Require a journal record for every planned unit."""
+    for planned in plan.units:
+        key = _unit_key(planned)
+        if journal.unit(key) is None:
+            raise JournalError(f"Journal is missing unit {key!r}")
+
+
+def _apply_journal(journal: _Journal, path: Path, *, resume: bool) -> _Applied:
+    """Apply pending journal units and clean up after success."""
+    root = journal.root
     _ensure_output_roots(root)
     copied = 0
     moved = 0
     deleted = 0
     try:
-        for planned in plan.units:
-            key = _unit_key(planned)
-            record = journal.unit(key)
-            if record is None:
-                raise JournalError(f"Journal is missing unit {key!r}")
+        for record in journal.units:
             if record.status is JournalStatus.COMPLETED:
                 continue
             unit_copied, unit_moved, unit_deleted = _execute_unit(
                 record,
-                delete_orphans=effective_delete,
+                delete_orphans=journal.delete_orphans,
                 resume=resume,
                 persist=lambda: _write_journal(path, journal),
             )
@@ -214,8 +279,7 @@ def execute_plan(
         raise
     except OSError as error:
         raise ExecutionError(str(error)) from error
-
-    return ExecutionResult(
+    return _Applied(
         copied=copied,
         moved=moved,
         deleted_orphans=deleted,
@@ -230,6 +294,27 @@ def _require_workspace(root: Path) -> None:
         raise ExecutionError(f"Workspace does not exist: {root}")
     if not root.is_dir():
         raise ExecutionError(f"Workspace is not a directory: {root}")
+
+
+def _apply_directory_renames(renames: Iterable[DirectoryRename]) -> None:
+    """Rename planned day folders before any files are placed."""
+    for rename in renames:
+        source = rename.source
+        destination = rename.destination
+        if destination.exists():
+            if source.exists():
+                raise DestinationConflictError(f"Rename target already exists: {destination}")
+            continue
+        if not source.exists():
+            raise ExecutionError(f"Rename source does not exist: {source}")
+        try:
+            _ = source.rename(destination)
+        except OSError as error:
+            if error.errno == errno.EXDEV:
+                raise CrossDeviceMoveError(
+                    f"Cross-device directory rename is not supported: {source} -> {destination}"
+                ) from error
+            raise ExecutionError(f"Cannot rename {source} to {destination}: {error}") from error
 
 
 def _ensure_output_roots(root: Path) -> None:
@@ -581,7 +666,15 @@ def _delete_journal(path: Path) -> None:
 
 
 def _load_journal(path: Path, root: Path, expected_hash: str) -> _Journal:
-    """Load and validate a journal for resume."""
+    """Load and validate a journal against a freshly built plan."""
+    journal = _read_journal(path, root)
+    if journal.plan_hash != expected_hash:
+        raise JournalError("Journal plan does not match the current plan; refusing to resume")
+    return journal
+
+
+def _read_journal(path: Path, root: Path) -> _Journal:
+    """Load, parse, and validate a journal for its workspace root."""
     if not path.is_file():
         raise JournalError(f"No journal to resume at {path}")
     try:
@@ -595,8 +688,6 @@ def _load_journal(path: Path, root: Path, expected_hash: str) -> _Journal:
     journal = _journal_from_json(data, path)
     if journal.root != root:
         raise JournalError(f"Journal belongs to {journal.root}, not the current workspace {root}")
-    if journal.plan_hash != expected_hash:
-        raise JournalError("Journal plan does not match the current plan; refusing to resume")
     return journal
 
 

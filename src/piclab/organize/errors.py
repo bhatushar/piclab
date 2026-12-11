@@ -39,6 +39,10 @@ class InteractionRequiredError(OrganizeError):
     """A decision is required but interactive prompting is unavailable."""
 
 
+class RunCancelledError(OrganizeError):
+    """The user chose to terminate a unit at an interactive prompt."""
+
+
 class IntegrityError(OrganizeError):
     """A copy or move failed verification."""
 

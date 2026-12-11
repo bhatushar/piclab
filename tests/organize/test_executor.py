@@ -20,9 +20,15 @@ from piclab.organize.executor import (
     JOURNAL_SCHEMA_VERSION,
     execute_plan,
     journal_path,
+    resume_execution,
 )
 from piclab.organize.models import UnitMetadata
-from piclab.organize.planner import ActionKind, OrganizePlan, build_plan
+from piclab.organize.planner import (
+    ActionKind,
+    OrganizePlan,
+    PlanDecisions,
+    build_plan,
+)
 
 TIMESTAMP = datetime(2026, 12, 10, 16, 30, 12)
 STEM = "20261210_163012"
@@ -30,11 +36,12 @@ STEM = "20261210_163012"
 
 def metadata(
     *,
+    timestamp: datetime = TIMESTAMP,
     collection: bool = False,
     album: tuple[str, ...] = (),
 ) -> UnitMetadata:
     return UnitMetadata(
-        timestamp=TIMESTAMP,
+        timestamp=timestamp,
         is_collection=collection,
         album_labels=album,
         event_labels=(),
@@ -425,3 +432,81 @@ def test_orphan_only_unit_is_deleted_after_confirmation(tmp_path: Path) -> None:
     assert not (root / "incoming/lost.xmp").exists()
     assert result.deleted_orphans == 1
     assert not journal_path(root).parent.exists()
+
+
+def test_directory_rename_is_applied_before_moves(tmp_path: Path) -> None:
+    root = tmp_path / "workspace"
+    root.mkdir()
+    old = root / "library" / "2026" / "12_December" / "10_Old"
+    old.mkdir(parents=True)
+    write_file(root, "capture.jpg", b"payload")
+    discovery = discover(root)
+    plan = build_plan(
+        root,
+        discovery.units,
+        {unit: metadata(album=("Old",)) for unit in discovery.units},
+        PlanDecisions(day_labels={TIMESTAMP.date(): "New"}),
+        unknown_files=discovery.unknown_files,
+    )
+    assert len(plan.directory_renames) == 1
+
+    execute_plan(plan)
+
+    new = root / "library" / "2026" / "12_December" / "10_New"
+    assert not old.exists()
+    assert new.is_dir()
+    assert len(list(new.glob("*.jpg"))) == 1
+    assert not (root / "capture.jpg").exists()
+
+
+def test_resume_execution_continues_after_partial_moves(tmp_path: Path) -> None:
+    root = tmp_path / "workspace"
+    root.mkdir()
+    write_file(root, "incoming/a.jpg", b"a")
+    write_file(root, "incoming/b.jpg", b"b")
+    discovery = discover(root)
+    units = sorted(discovery.units, key=lambda unit: unit.sort_key)
+    assert [unit.source_stem for unit in units] == ["a", "b"]
+    plan = build_plan(
+        root,
+        discovery.units,
+        {
+            units[0]: metadata(timestamp=datetime(2026, 12, 10, 10, 0, 0)),
+            units[1]: metadata(timestamp=datetime(2026, 12, 10, 11, 0, 0)),
+        },
+        unknown_files=discovery.unknown_files,
+    )
+    second_destination = plan.units[1].actions[0].destination
+    real_replace = os.replace
+
+    def fail_on_second(source: str | Path, destination: str | Path) -> None:
+        if Path(destination) == second_destination:
+            raise OSError("simulated move failure")
+        real_replace(source, destination)
+
+    monkeypatch = pytest.MonkeyPatch()
+    monkeypatch.setattr(os, "replace", fail_on_second)
+    try:
+        with pytest.raises(ExecutionError):
+            execute_plan(plan)
+    finally:
+        monkeypatch.undo()
+
+    assert not (root / "incoming/a.jpg").exists()
+    assert (root / "incoming/b.jpg").exists()
+    assert journal_path(root).exists()
+
+    result = resume_execution(root)
+
+    assert result.moved == 1
+    assert second_destination.exists()
+    assert not (root / "incoming").exists()
+    assert not journal_path(root).exists()
+
+
+def test_resume_execution_requires_a_journal(tmp_path: Path) -> None:
+    root = tmp_path / "workspace"
+    root.mkdir()
+
+    with pytest.raises(JournalError, match="No journal"):
+        resume_execution(root)

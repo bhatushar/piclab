@@ -39,7 +39,7 @@ piclab organize ROOT --resume
 | `--non-interactive` | Fail instead of prompting when a decision is required. |
 | `--keep-orphans` | Keep orphan `.gcd` and `.xmp` sidecars. |
 | `--details` | Render every planned file rather than the summary. |
-| `--json` | Write only machine-readable output to stdout; implies non-interactive. |
+| `--json` | Write a JSON plan to stdout instead of text and never prompt. Without `--resume`, it changes no files. |
 | `--resume` | Continue an interrupted run from its journal. It cannot be combined with `--dry-run`. |
 
 `--help` is available at both levels:
@@ -187,9 +187,38 @@ The journal lives at `<root>/.piclab-organize/journal.json` and records the
 schema version, root, configuration and database diagnostics, plan hash,
 options, per-unit source sizes, actions, statuses, and copied-file hashes. It is
 written with a temporary file and `os.replace`. On failure or interruption the
-journal and source files are kept for `--resume`; a missing, invalid,
-incompatible, or changed-plan journal is rejected. Cross-device moves raise
-`CrossDeviceMoveError` instead of falling back to copy-delete.
+journal and source files are kept for `--resume`; a missing, invalid, or
+incompatible journal is rejected. `--resume` continues directly from the
+journal, so it still works after some units have already moved. Cross-device
+moves and directory renames raise `CrossDeviceMoveError` instead of falling
+back to copy-delete.
+
+Planned day-folder renames are applied before the journal is created. A failed
+rename therefore leaves no journal behind and a fresh run can resolve the
+remaining folders from the filesystem.
+
+## Prompts and output
+
+`src/piclab/organize/prompts.py` resolves decisions before the final plan:
+multiple unit labels, same-day library labels, ambiguous Collection event
+folders, non-Collection raw units, dual edit/camera exports, one ambiguous final
+export, orphan sidecar deletion, and the final apply confirmation. Choices are
+numbered and written to stderr. A custom label is sanitized by the planner.
+Choosing to terminate a unit raises `RunCancelledError` and exits `2` without
+changing files.
+
+When `--non-interactive` is used, a missing decision raises
+`InteractionRequiredError`; the CLI reports the question and its options on
+stderr and exits `2` (or emits a JSON conflict with `--json`). `--yes` skips
+only the final apply confirmation. Orphan sidecars are never deleted without
+either `--keep-orphans` or an explicit deletion choice.
+
+`src/piclab/organize/ui.py` renders the plan. The default summary shows counts,
+unit destinations, and leftovers; `--details` adds every source-to-destination
+action and every unknown, left-in-place, and orphan path. Color follows
+`--color`, TTY detection, and `NO_COLOR`. The plan is paged through `PAGER`
+(default `less -FRX`) only on a terminal and only without `--no-pager`.
+`--json` disables color and paging and writes one JSON object to stdout.
 
 ## Code map
 
@@ -205,7 +234,9 @@ incompatible, or changed-plan journal is rejected. Cross-device moves raise
 | `src/piclab/organize/naming.py` | Label sanitization, canonical names, role markers, and sequence allocation. |
 | `src/piclab/organize/routing.py` | Library and collection directories, final exports, and master sets. |
 | `src/piclab/organize/planner.py` | Decision data and deterministic plan construction. |
-| `src/piclab/organize/executor.py` | Atomic moves, verified copies, journal, resume, and cleanup. |
+| `src/piclab/organize/prompts.py` | Interactive decisions, orphan deletion, and apply confirmation. |
+| `src/piclab/organize/ui.py` | Color, pager, text plans, JSON plans, and result rendering. |
+| `src/piclab/organize/executor.py` | Atomic moves, verified copies, journal, resume, renames, and cleanup. |
 
 ## Limitations and future enhancements
 
