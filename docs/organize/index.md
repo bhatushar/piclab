@@ -94,6 +94,25 @@ the extension constants in `src/piclab/organize/models.py`:
 A unit that contains only XMP and GCD files is an orphan unit. Two members with
 the same role and extension in one unit are rejected as a validation error.
 
+## Metadata resolution
+
+`src/piclab/organize/metadata.py` reads metadata exclusively from the digiKam
+database. It selects the most specific album root that contains the workspace,
+indexes visible items by absolute path (with a casefold fallback for
+case-insensitive filesystems), and resolves each unit:
+
+- Timestamp: `creationDate`, then `digitizationDate`, then the `Images`
+  modification date, using the existing wall-time semantics.
+- Collection membership: any assigned tag whose leaf name is `Collection`.
+- Labels: flat `Album/<label>` and `Event/<label>` tags. Album labels suppress
+  Event labels, and multiple Album labels remain candidates for the interactive
+  prompt.
+
+All database-indexed members must agree on the capture second; disagreement is
+a blocking error. Sidecars without database rows inherit their unit metadata.
+A media unit with no database row is a blocking error, while a sidecar-only unit
+is an orphan and needs no metadata.
+
 ## Code map
 
 | Source file | Role |
@@ -104,6 +123,7 @@ the same role and extension in one unit are rejected as a validation error.
 | `src/piclab/organize/models.py` | Roles, extension constants, source files, asset units, and metadata models. |
 | `src/piclab/organize/errors.py` | Organizer error hierarchy. |
 | `src/piclab/organize/discovery.py` | Workspace scan, role classification, and asset-unit grouping. |
+| `src/piclab/organize/metadata.py` | Database path index and unit metadata resolution. |
 
 ## Limitations and future enhancements
 
