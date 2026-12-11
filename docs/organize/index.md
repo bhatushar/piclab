@@ -71,6 +71,29 @@ Exit statuses are:
 The initial implementation assumes one local filesystem for `ROOT`. Cross-device
 moves are reported explicitly rather than emulated.
 
+## Discovery and classification
+
+Discovery walks `ROOT` recursively without following symlinks. Hidden entries,
+symlinked files and directories, `library/`, `collection/`, and
+`.piclab-organize/` are excluded. Non-media files are reported and left
+untouched. File contents are never read during discovery.
+
+Files are grouped into asset units by parent directory and case-folded source
+stem. The role classifier lives in `src/piclab/organize/discovery.py` and uses
+the extension constants in `src/piclab/organize/models.py`:
+
+| Role | How it is recognized |
+| --- | --- |
+| `EDIT_EXPORT` | `<stem>.greycard.<ext>`, in any format. |
+| `XMP` | `.xmp`; a preceding known media extension is recorded as the paired extension. |
+| `GCD` | `.gcd`; a preceding known media extension is recorded as the paired extension. |
+| `RAW` | A recognized raw extension. |
+| `CAM_EXPORT` | A media file in a unit that also has a raw, GCD, edit, or another media candidate. |
+| `STANDARD_MEDIA` | A standalone media file. |
+
+A unit that contains only XMP and GCD files is an orphan unit. Two members with
+the same role and extension in one unit are rejected as a validation error.
+
 ## Code map
 
 | Source file | Role |
@@ -78,6 +101,9 @@ moves are reported explicitly rather than emulated.
 | `src/piclab/cli.py` | Top-level `piclab` parser and subcommand dispatch. |
 | `src/piclab/organize/__init__.py` | Organizer package marker. |
 | `src/piclab/organize/cli.py` | `organize` subcommand parser and execution adapter. |
+| `src/piclab/organize/models.py` | Roles, extension constants, source files, asset units, and metadata models. |
+| `src/piclab/organize/errors.py` | Organizer error hierarchy. |
+| `src/piclab/organize/discovery.py` | Workspace scan, role classification, and asset-unit grouping. |
 
 ## Limitations and future enhancements
 
