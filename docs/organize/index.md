@@ -132,6 +132,40 @@ the first free sequence is used. An existing bare stem aborts instead of being
 renumbered. Sequences are checked across every destination directory the unit
 needs.
 
+## Routing and planning
+
+`src/piclab/organize/routing.py` resolves destination directories and derivative
+sets without mutating anything:
+
+- Library: `<root>/library/<YYYY>/<MM>_<MonthName>/<DD>[_<label>]/`. All units
+  from one date share a single day folder. An existing single day folder is
+  reused; choosing a different label plans a rename only when the target name is
+  free. Two existing folders for one date abort.
+- Collection: `<root>/collection/<YYYY>/<event_dir>/`. A labeled event reuses
+  the single existing `<YYYY>-..._<label>` folder, otherwise it is created as
+  `<YYYY>-<MM>-<DD>_<label>` from the earliest date for that label in the year.
+  Unlabeled units use `<YYYY>_Misc`. Multiple existing matches require a choice.
+- Final export: an edit export wins, then a camera export, then a standalone
+  standard media file. Multiple candidates of the winning role require a choice.
+- Masters: raw files, GCD sidecars, non-final media, and XMP sidecars that do
+  not follow the final export. A non-final camera export is a master. A
+  `STANDARD_MEDIA`-only collection has no masters.
+
+`src/piclab/organize/planner.py` combines discovery, metadata, naming, and
+routing into one read-only plan. Interactive choices are passed as data; a
+missing choice raises `InteractionRequiredError` instead of guessing. The
+planner:
+
+- names every member of a unit with one shared stem and reserves it across all
+  of the unit's destinations;
+- copies a collection final export to the library and moves it to `exports/`;
+- copies XMP sidecars that follow the final export to the library and moves
+  them to `exports/`, while XMP paired to a master stays with the masters;
+- moves non-collection display files and their XMP sidecars to the library;
+- leaves unselected media in place, lists GCD sidecars that lose their media
+  as orphan candidates, and records `--keep-orphans`;
+- records required day-folder renames, unknown files, and leftover source files.
+
 ## Code map
 
 | Source file | Role |
@@ -144,6 +178,8 @@ needs.
 | `src/piclab/organize/discovery.py` | Workspace scan, role classification, and asset-unit grouping. |
 | `src/piclab/organize/metadata.py` | Database path index and unit metadata resolution. |
 | `src/piclab/organize/naming.py` | Label sanitization, canonical names, role markers, and sequence allocation. |
+| `src/piclab/organize/routing.py` | Library and collection directories, final exports, and master sets. |
+| `src/piclab/organize/planner.py` | Decision data and deterministic plan construction. |
 
 ## Limitations and future enhancements
 
