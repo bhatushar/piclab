@@ -113,6 +113,25 @@ a blocking error. Sidecars without database rows inherit their unit metadata.
 A media unit with no database row is a blocking error, while a sidecar-only unit
 is an orphan and needs no metadata.
 
+## Naming and sequences
+
+`src/piclab/organize/naming.py` creates canonical names of the form
+`YYYYMMDD_HHMMSS[_xxx]`. All members of a unit share one stem. Raw extensions
+keep their case, other media extensions are lower-cased, and XMP/GCD sidecars
+keep a recognized paired extension such as `.ARW.xmp`. An edit export never
+keeps `.greycard` in its final name.
+
+When two members of one unit would collide in the same destination directory,
+the primary display role keeps the bare name and the others receive `.edit`,
+`.cam`, `.raw`, or `.media` before the extension. Identical role and extension
+pairs are still rejected.
+
+Units sharing a capture second all receive `_001`, `_002`, and so on. A lone
+unit keeps the bare stem unless sequenced files already exist, in which case
+the first free sequence is used. An existing bare stem aborts instead of being
+renumbered. Sequences are checked across every destination directory the unit
+needs.
+
 ## Code map
 
 | Source file | Role |
@@ -124,6 +143,7 @@ is an orphan and needs no metadata.
 | `src/piclab/organize/errors.py` | Organizer error hierarchy. |
 | `src/piclab/organize/discovery.py` | Workspace scan, role classification, and asset-unit grouping. |
 | `src/piclab/organize/metadata.py` | Database path index and unit metadata resolution. |
+| `src/piclab/organize/naming.py` | Label sanitization, canonical names, role markers, and sequence allocation. |
 
 ## Limitations and future enhancements
 
