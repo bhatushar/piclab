@@ -138,11 +138,26 @@ def test_summary_and_details_rendering(tmp_path: Path) -> None:
     details = render_plan(plan, details=True)
 
     assert "piclab organize plan" in summary
+    assert "Units: 1 (0 collection, 1 library, 0 orphan)" in summary
     assert "Actions: 1 (0 copy, 1 move)" in summary
     assert str(plan.root) in summary
     assert str(plan.actions[0].source.path) not in summary
     assert str(plan.actions[0].source.path) in details
     assert "move" in details
+
+
+def test_summary_separates_orphan_units(tmp_path: Path) -> None:
+    sidecar = source("capture.xmp", AssetRole.XMP)
+    asset_unit = unit(sidecar)
+    plan = build_plan(tmp_path, [asset_unit], {asset_unit: None})
+
+    text = render_plan(plan)
+    payload = load_payload(render_plan_json(plan))
+    summary = cast("dict[str, object]", payload["summary"])
+
+    assert "Units: 1 (0 collection, 0 library, 1 orphan)" in text
+    assert summary["library_units"] == 0
+    assert summary["orphan_units"] == 1
 
 
 def test_color_rendering(tmp_path: Path) -> None:

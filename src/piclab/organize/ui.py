@@ -130,7 +130,8 @@ def render_plan(plan: OrganizePlan, *, details: bool = False, color: bool = Fals
         (
             f"Units: {summary['units']} "
             f"({summary['collections']} collection, "
-            f"{summary['library_units']} library)"
+            f"{summary['library_units']} library, "
+            f"{summary['orphan_units']} orphan)"
         ),
         (f"Actions: {summary['actions']} ({summary['copies']} copy, {summary['moves']} move)"),
         (
@@ -258,10 +259,12 @@ def _summary(plan: OrganizePlan) -> dict[str, int]:
     actions = plan.actions
     copies = sum(1 for action in actions if action.kind is ActionKind.COPY)
     collections = sum(1 for planned in plan.units if planned.is_collection)
+    orphans = sum(1 for planned in plan.units if planned.unit.is_orphan)
     return {
         "units": len(plan.units),
         "collections": collections,
-        "library_units": len(plan.units) - collections,
+        "library_units": len(plan.units) - collections - orphans,
+        "orphan_units": orphans,
         "actions": len(actions),
         "copies": copies,
         "moves": len(actions) - copies,
