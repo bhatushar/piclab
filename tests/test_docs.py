@@ -20,6 +20,9 @@ REQUIRED_DOCS = (
     DOCS / "database" / "test-plan.md",
     DOCS / "database" / "semantics" / "date-time.md",
     DOCS / "database" / "semantics" / "tags.md",
+    DOCS / "organize" / "index.md",
+    DOCS / "organize" / "specification.md",
+    DOCS / "organize" / "test-plan.md",
 )
 
 PLAN_MARKERS = ("Implementation order", "LLD", "HLD")

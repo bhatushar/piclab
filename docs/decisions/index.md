@@ -10,5 +10,8 @@ maintainers could reasonably question.
 | [0002](0002-schema-version-policy.md) | Schema version compatibility policy | accepted |
 | [0003](0003-wall-time-date-semantics.md) | Wall-time date semantics | accepted |
 | [0004](0004-tag-output-shapes-and-filtering.md) | Tag output shapes and internal filtering | accepted |
+| [0005](0005-piclab-cli-surface.md) | `piclab` subcommands and guided CLI UX | accepted |
+| [0006](0006-organizer-metadata-and-execution.md) | Organizer metadata and execution model | accepted |
+| [0007](0007-organizer-asset-roles-and-naming.md) | Organizer asset roles and canonical naming | accepted |
 
 Add new records with a monotonically increasing number and register them here.

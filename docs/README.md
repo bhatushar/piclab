@@ -36,7 +36,14 @@ Future scripts should add their own folder, for example
 ### Use the media organizer
 
 1. [Media organizer overview](organize/index.md)
-2. [Configuration](database/configuration.md) for database settings
+2. [Organizer specification](organize/specification.md)
+3. [Configuration](database/configuration.md) for database settings
+
+### Test or extend the media organizer
+
+1. [Organizer test plan](organize/test-plan.md)
+2. [Organizer specification](organize/specification.md)
+3. [Architecture decisions](decisions/index.md)
 
 ## Decisions
 
