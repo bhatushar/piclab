@@ -55,8 +55,9 @@ flowchart TB
   same-day label choices, event-folder choice, orphan deletion, and apply
   confirmation.
 - `tests/organize/test_ui.py`: color resolution and `NO_COLOR`, pager selection
-  and fallback, summary and detail rendering, orphan-unit counts, JSON plan and
-  result contracts, and error JSON.
+  and fallback, summary counts, destination grouping for library and collection
+  folders, `--details` expansion, leftover statuses, renames, column alignment
+  and display width, JSON plan and result contracts, and error JSON.
 
 ### Fixture-backed tests
 
@@ -167,7 +168,7 @@ temporary workspace, database, and configuration file:
 | Journal and resume | `tests/organize/test_executor.py`, `tests/organize/test_cli.py` |
 | Failure safety and `EXDEV` | `tests/organize/test_executor.py` |
 | CLI arguments and exit codes | `tests/organize/test_cli.py` |
-| Color, pager, text, and JSON rendering | `tests/organize/test_ui.py`, `tests/organize/test_cli.py` |
+| Color, pager, grouped text, and JSON rendering | `tests/organize/test_ui.py`, `tests/organize/test_cli.py` |
 | Documentation structure | `tests/test_docs.py` |
 
 ## Real-workspace smoke check
@@ -183,10 +184,14 @@ Confirm that:
 
 - discovery reports the expected asset units and no unknown media;
 - the plan shows library and collection destinations without creating them;
+- library and collection groups include unit and file counts, and `--details`
+  lists each planned file under its destination;
 - collection units copy their final export to the library and move it to
   `exports/`;
 - sidecars that follow an export appear in both destinations;
-- orphan sidecars are listed and require a decision;
+- orphan sidecars, left-in-place files, and unknown files appear under
+  `[leftovers]`, and orphan sidecars require a decision;
+- planned day-folder renames appear even without `--details`;
 - no existing output folder is renamed or merged unexpectedly;
 - sequences appear only for duplicate capture seconds.
 

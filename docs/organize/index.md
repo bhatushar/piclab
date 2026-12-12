@@ -41,7 +41,7 @@ piclab organize ROOT --resume
 | `--yes` | Skip only the final apply confirmation. |
 | `--non-interactive` | Fail instead of prompting when a decision is required. |
 | `--keep-orphans` | Keep orphan `.gcd` and `.xmp` sidecars. |
-| `--details` | Render every planned file rather than the summary. |
+| `--details` | Expand each library and collection destination group with every planned file. |
 | `--json` | Write a JSON plan to stdout instead of text and never prompt. Without `--resume`, it changes no files. |
 | `--resume` | Continue an interrupted run from its journal. It cannot be combined with `--dry-run`. |
 
@@ -51,6 +51,53 @@ piclab organize ROOT --resume
 piclab --help
 piclab organize --help
 ```
+
+## Plan output
+
+The text plan summarizes the batch, groups destinations by library day folder
+and collection event folder, and lists every file that will not be placed:
+
+```text
+piclab organize plan
+Root: /photos/workspace
+Units: 2 (1 collection, 1 library)
+Files to place: 4 (3 JPG, 1 XMP)
+Left in place by decision: 1
+Orphan sidecars (to be deleted): 1
+Unknown files: 0
+
+[library]
+2026/12_December/10_Trip  [2 units, 3 files]
+
+[collection]
+2026/2026-12-10_Trip  [1 unit, 2 masters, 1 export]
+
+[leftovers]
+    trip/camera/IMG_0100.jpg      [Left in place]
+    trip/camera/IMG_0101.jpg.xmp  [Orphan: to be deleted]
+```
+
+- `Units` counts routed units; orphan-only units appear only under
+  `[leftovers]`.
+- `Files to place` counts each unique source file once, even when a collection
+  final export is copied to the library and moved to `exports/`. Extension
+  counts are literal source extensions, without zero-count entries.
+- Library and collection paths are relative to their section roots. Leftover
+  paths are relative to `ROOT`.
+- Section counts are per destination and can exceed the global summary because
+  collection units contribute to both trees.
+- `[library folder renames]` is rendered when an existing day folder will be
+  renamed. `[leftovers]` reports each file's status: left in place, orphan to
+  delete or keep, or unknown.
+- `--details` adds one source-to-destination line per planned file below each
+  destination group. Related files for one source unit stay together. Library
+  units are listed consecutively; collection units are separated by a blank
+  line.
+- `--keep-orphans` changes orphan statuses to `Orphan: left in place`.
+- When the pager is `less`, mouse-wheel scrolling is enabled automatically. The
+  option is passed only to the pager process; `PAGER` and the surrounding
+  environment are unchanged. Set `PAGER` to use a different pager.
+- `--json` is unchanged and remains the machine-readable contract.
 
 ## Workflow and safety
 
