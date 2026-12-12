@@ -31,6 +31,7 @@ from .planner import (
     RawDecision,
 )
 from .routing import (
+    competing_day_labels,
     existing_day_entries,
     existing_event_directories,
     final_export_candidates,
@@ -389,9 +390,7 @@ def _prompt_day_labels(
                 f"Multiple library folders already exist for {day.isoformat()}: {names}"
             )
         existing_label = _label_from_day_name(day, existing[0].name) if existing else None
-        if len(existing) == 1 and incoming == [existing_label]:
-            continue
-        if not existing and len(incoming) <= 1:
+        if len(competing_day_labels(incoming, existing_label)) <= 1:
             continue
 
         values: list[str | None] = []

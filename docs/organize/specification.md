@@ -187,9 +187,13 @@ Day-folder rules:
 - A file occupying the target name aborts.
 - Choosing a different label for an existing single folder plans a rename; the
   rename is applied only when the target name is free.
-- Incoming labels that differ require one same-day decision. The decision
-  applies to every library copy on that date, including collection library
-  copies.
+- Distinct incoming labels require one same-day decision. Unlabeled units do
+  not compete with a label, so a single label is selected automatically. The
+  decision applies to every library copy on that date, including collection
+  library copies.
+- A single existing folder is reused when no other label competes with its
+  label. An unlabeled existing folder is renamed when a single incoming label
+  is present.
 - Day folders are never merged or overwritten.
 
 ## Collection routing

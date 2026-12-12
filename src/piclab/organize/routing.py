@@ -144,6 +144,28 @@ def existing_day_entries(root: str | Path, day: date) -> tuple[Path, ...]:
     )
 
 
+def competing_day_labels(
+    incoming: Iterable[str | None],
+    existing_label: str | None = None,
+) -> tuple[str, ...]:
+    """Return the distinct labels that compete for one library day.
+
+    Unlabeled incoming units and an unlabeled existing day folder do not compete
+    with a real label. Results are sorted case-insensitively.
+
+    Args:
+        incoming: Sanitized labels from units routed to the day.
+        existing_label: Label of the single existing day folder, if any.
+
+    Returns:
+        Distinct non-empty labels in deterministic order.
+    """
+    labels = {label for label in incoming if label is not None}
+    if existing_label is not None:
+        labels.add(existing_label)
+    return tuple(sorted(labels, key=lambda label: (label.casefold(), label)))
+
+
 def plan_library_day_folder(root: str | Path, day: date, label: str | None) -> DayFolder:
     """Resolve the library day folder without creating or renaming anything.
 

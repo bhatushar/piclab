@@ -362,6 +362,50 @@ def test_same_day_label_conflict_requires_a_decision(tmp_path: Path) -> None:
         plan_for(tmp_path, units)
 
 
+def test_single_day_label_is_selected_over_unlabeled_without_a_decision(tmp_path: Path) -> None:
+    labeled = unit(source("a.jpg", AssetRole.STANDARD_MEDIA, stem="a"), stem="a")
+    unlabeled = unit(source("b.jpg", AssetRole.STANDARD_MEDIA, stem="b"), stem="b")
+    units = {
+        labeled: metadata(album=("Diwali",)),
+        unlabeled: metadata(),
+    }
+
+    plan = plan_for(tmp_path, units)
+
+    assert {planned.library_directory for planned in plan.units} == {day_folder(tmp_path, "Diwali")}
+
+
+def test_existing_day_label_is_reused_for_unlabeled_incoming(tmp_path: Path) -> None:
+    existing = day_folder(tmp_path, "Old")
+    existing.mkdir(parents=True)
+    asset_unit = unit(source("capture.jpg", AssetRole.STANDARD_MEDIA))
+
+    plan = plan_for(tmp_path, {asset_unit: metadata()})
+
+    assert plan.units[0].library_directory == existing
+    assert plan.directory_renames == ()
+
+
+def test_unlabeled_existing_day_folder_is_renamed_for_a_single_incoming_label(
+    tmp_path: Path,
+) -> None:
+    existing = day_folder(tmp_path, None)
+    existing.mkdir(parents=True)
+    labeled = unit(source("a.jpg", AssetRole.STANDARD_MEDIA, stem="a"), stem="a")
+    unlabeled = unit(source("b.jpg", AssetRole.STANDARD_MEDIA, stem="b"), stem="b")
+    units = {
+        labeled: metadata(album=("Diwali",)),
+        unlabeled: metadata(),
+    }
+
+    plan = plan_for(tmp_path, units)
+
+    assert {planned.library_directory for planned in plan.units} == {day_folder(tmp_path, "Diwali")}
+    assert [(rename.source, rename.destination) for rename in plan.directory_renames] == [
+        (existing, day_folder(tmp_path, "Diwali"))
+    ]
+
+
 def test_day_decision_merges_same_day_units(tmp_path: Path) -> None:
     first = unit(source("a.jpg", AssetRole.STANDARD_MEDIA, stem="a"), stem="a")
     second = unit(source("b.jpg", AssetRole.STANDARD_MEDIA, stem="b"), stem="b")

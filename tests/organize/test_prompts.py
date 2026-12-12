@@ -21,6 +21,7 @@ from piclab.organize.prompts import (
     prompt_orphan_deletion,
     resolve_decisions,
 )
+from piclab.organize.routing import library_day_directory
 
 TIMESTAMP = datetime(2026, 12, 10, 16, 30, 12)
 DAY = TIMESTAMP.date()
@@ -184,6 +185,37 @@ def test_multiple_incoming_day_labels_requires_a_choice(tmp_path: Path) -> None:
     decisions = resolve(tmp_path, units, "1\n")
 
     assert decisions.day_labels[DAY] == "Beach"
+
+
+def test_single_day_label_is_selected_over_unlabeled_without_prompt(tmp_path: Path) -> None:
+    labeled = unit(source("a.jpg", AssetRole.STANDARD_MEDIA, stem="a"), stem="a")
+    unlabeled = unit(source("b.jpg", AssetRole.STANDARD_MEDIA, stem="b"), stem="b")
+    units = {
+        labeled: metadata(album=("Diwali",)),
+        unlabeled: metadata(),
+    }
+
+    decisions = resolve(tmp_path, units, "")
+
+    plan = build_plan(tmp_path, units, units, decisions)
+    assert {planned.library_directory for planned in plan.units} == {
+        library_day_directory(tmp_path, DAY, "Diwali")
+    }
+
+
+def test_existing_day_label_is_kept_for_unlabeled_incoming_without_prompt(
+    tmp_path: Path,
+) -> None:
+    existing = library_day_directory(tmp_path, DAY, "Old")
+    existing.mkdir(parents=True)
+    asset_unit = unit(source("capture.jpg", AssetRole.STANDARD_MEDIA))
+    units = {asset_unit: metadata()}
+
+    decisions = resolve(tmp_path, units, "")
+
+    plan = build_plan(tmp_path, units, units, decisions)
+    assert plan.units[0].library_directory == existing
+    assert plan.directory_renames == ()
 
 
 def test_event_folder_ambiguity_can_choose_an_existing_folder(tmp_path: Path) -> None:

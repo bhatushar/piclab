@@ -28,6 +28,7 @@ from .naming import NamingRequest, allocate_stems, assign_unit_filenames, saniti
 from .routing import (
     EXPORTS_DIRECTORY,
     MASTERS_DIRECTORY,
+    competing_day_labels,
     existing_day_entries,
     master_files,
     plan_library_day_folder,
@@ -398,18 +399,13 @@ def _day_label(
         raise DestinationConflictError(
             f"Multiple library folders already exist for {day.isoformat()}: {names}"
         )
-    if len(existing) == 1:
-        existing_label = _label_from_day_name(day, existing[0].name)
-        distinct = sorted(incoming, key=lambda value: ((value or "").casefold(), value or ""))
-        if len(distinct) == 1 and distinct[0] == existing_label:
-            return existing_label
-        raise InteractionRequiredError(
-            f"Existing library folder label differs for {day.isoformat()}: {existing_label!r}"
-        )
-    distinct = sorted(incoming, key=lambda value: ((value or "").casefold(), value or ""))
+    existing_label = _label_from_day_name(day, existing[0].name) if existing else None
+    distinct = competing_day_labels(incoming, existing_label)
     if len(distinct) > 1:
-        names = ", ".join(repr(value) if value is not None else "unlabeled" for value in distinct)
-        raise InteractionRequiredError(f"Incoming labels disagree for {day.isoformat()}: {names}")
+        names = ", ".join(repr(value) for value in distinct)
+        raise InteractionRequiredError(
+            f"Library day labels disagree for {day.isoformat()}: {names}"
+        )
     return distinct[0] if distinct else None
 
 
