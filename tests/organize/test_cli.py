@@ -114,7 +114,11 @@ def test_dry_run_renders_the_plan_and_mutates_nothing(
         assert (root / "capture.jpg").read_bytes() == b"payload"
         assert not (root / "library").exists()
         assert not (root / "collection").exists()
-        assert "piclab organize plan" in capsys.readouterr().out
+        output = capsys.readouterr().out
+        assert "piclab organize plan" in output
+        assert "Units: 1 (0 collection, 1 library)" in output
+        assert "[library]" in output
+        assert "Files to place: 1 (1 JPG)" in output
 
 
 def test_yes_applies_the_plan(

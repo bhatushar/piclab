@@ -121,7 +121,7 @@ def add_parser(
     parser.add_argument(
         "--details",
         action="store_true",
-        help="Render every planned file rather than the summary.",
+        help="Expand destination groups with every planned file.",
     )
     parser.add_argument(
         "--json",
