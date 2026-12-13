@@ -6,6 +6,8 @@ A collection of Python tools for managing a photo and video library.
   database and retrieving media metadata.
 - `piclab organize` reorganizes an incoming media workspace into a dated
   `library/` and an event-based `collection/`.
+- `piclab move` merges the contents of one directory into another, with
+  conflict detection, verified cross-device copies, resume, and revert.
 
 ## Features
 
@@ -17,6 +19,15 @@ Organizer:
 - Dated library folders and collection event folders.
 - Interactive conflict resolution plus a non-interactive failure mode.
 - Dry-run plan, confirmation, atomic moves, journal, and resume.
+
+Move:
+
+- Merge the contents of one directory into another without flattening it.
+- Refuse file conflicts, hard-link sets, and unsupported entries before any
+  mutation.
+- Atomic renames within a filesystem; verified copy-verify-delete across
+  devices.
+- Journal, `--resume`, and `--revert` for interrupted runs.
 
 Database library:
 
@@ -82,6 +93,34 @@ See the [organizer overview](docs/organize/index.md) and
 applying a plan, rescan the workspace in digiKam because its stored paths are
 stale.
 
+## Move and merge trees
+
+Merge a card dump or an older library into an existing one:
+
+```sh
+uv run piclab move /Volumes/Card/DCIM /photos/library --dry-run
+uv run piclab move /Volumes/Card/DCIM /photos/library
+```
+
+Same-named directories merge. Any file-name collision blocks the entire run
+before anything changes. Cross-device moves copy to a staging area, verify, and
+only then remove the source; a journal on the destination supports recovery:
+
+```sh
+uv run piclab move /Volumes/Card/DCIM /photos/library --resume
+uv run piclab move /Volumes/Card/DCIM /photos/library --revert
+```
+
+Useful options:
+
+- `--details` lists every planned entry.
+- `--json` writes a machine-readable plan and never mutates or prompts.
+- `--verify {hash,size}` chooses cross-device copy verification (default hash).
+- `--reserve-bytes` keeps free space on the destination.
+
+See the [move overview](docs/move/index.md) and
+[specification](docs/move/specification.md) for the full behaviour.
+
 ## Quick start: database library
 
 ```python
@@ -107,6 +146,9 @@ only when you can supply a stored offset or an assumption such as
 | [Media organizer overview](docs/organize/index.md) | Scope, CLI usage, workflow, and code map. |
 | [Organizer specification](docs/organize/specification.md) | Roles, naming, routing, prompts, and execution rules. |
 | [Organizer test plan](docs/organize/test-plan.md) | Test levels, fixtures, and coverage. |
+| [Move overview](docs/move/index.md) | `piclab move` scope, CLI usage, workflow, and code map. |
+| [Move specification](docs/move/specification.md) | Conflict matrix, execution phases, journal, resume, and revert. |
+| [Move test plan](docs/move/test-plan.md) | Move test levels, failure injection, and coverage. |
 | [Database library overview](docs/database/index.md) | Scope, reading paths, code map. |
 | [Design](docs/database/design.md) | Architecture, read-only access, lifecycle. |
 | [Usage guide](docs/database/usage.md) | Task-oriented examples. |
@@ -140,8 +182,10 @@ touch real media or the configured database.
 src/piclab/          Library code and the piclab CLI
 src/piclab/digikam/  Read-only digiKam database library
 src/piclab/organize/ Media organizer
+src/piclab/move/     Merge and move tool
 tests/digikam/       Database library tests and fixture database
 tests/organize/      Organizer tests and synthetic workspace helpers
+tests/move/          Move tests and filesystem helpers
 docs/                Subsystem documentation and architecture decisions
 piclab.toml          Local configuration
 ```

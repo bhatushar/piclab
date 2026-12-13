@@ -6,6 +6,7 @@ import argparse
 from collections.abc import Sequence
 from typing import cast
 
+from piclab.move import cli as move_cli
 from piclab.organize import cli as organize_cli
 
 
@@ -21,6 +22,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     subparsers = parser.add_subparsers(dest="command", metavar="COMMAND")
     organize_cli.add_parser(subparsers)
+    move_cli.add_parser(subparsers)
     return parser
 
 
@@ -39,6 +41,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if command == "organize":
         return organize_cli.run(args)
+    if command == "move":
+        return move_cli.run(args)
 
     parser.print_help()
     return 0
