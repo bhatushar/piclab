@@ -23,6 +23,9 @@ REQUIRED_DOCS = (
     DOCS / "organize" / "index.md",
     DOCS / "organize" / "specification.md",
     DOCS / "organize" / "test-plan.md",
+    DOCS / "move" / "index.md",
+    DOCS / "move" / "specification.md",
+    DOCS / "move" / "test-plan.md",
 )
 
 PLAN_MARKERS = ("Implementation order", "LLD", "HLD")

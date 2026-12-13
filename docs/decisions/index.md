@@ -13,5 +13,6 @@ maintainers could reasonably question.
 | [0005](0005-piclab-cli-surface.md) | `piclab` subcommands and guided CLI UX | accepted |
 | [0006](0006-organizer-metadata-and-execution.md) | Organizer metadata and execution model | accepted |
 | [0007](0007-organizer-asset-roles-and-naming.md) | Organizer asset roles and canonical naming | accepted |
+| [0008](0008-move-merge-atomicity.md) | Merge moves with verified cross-device execution | accepted |
 
 Add new records with a monotonically increasing number and register them here.

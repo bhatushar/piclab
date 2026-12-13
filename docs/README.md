@@ -10,6 +10,7 @@ database library.
 | --- | --- |
 | [Database library](database/index.md) | Read-only digiKam access: design, usage, configuration, semantics, and tests. |
 | [Media organizer](organize/index.md) | `piclab organize`: discovery, metadata resolution, planning, and safe execution. |
+| [Move and merge objects](move/index.md) | `piclab move`: merge trees, refuse conflicts, cross-device copies, resume, and revert. |
 
 Future scripts should add their own folder, for example
 `docs/scripts/<script-name>/`, and register it in this index.
@@ -44,6 +45,13 @@ Future scripts should add their own folder, for example
 1. [Organizer test plan](organize/test-plan.md)
 2. [Organizer specification](organize/specification.md)
 3. [Architecture decisions](decisions/index.md)
+
+### Move and merge trees
+
+1. [Move overview](move/index.md)
+2. [Move specification](move/specification.md)
+3. [Move test plan](move/test-plan.md)
+4. [Architecture decisions](decisions/index.md)
 
 ## Decisions
 
