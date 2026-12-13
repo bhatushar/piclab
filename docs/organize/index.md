@@ -136,6 +136,7 @@ flowchart LR
 | Source file | Role |
 | --- | --- |
 | `src/piclab/cli.py` | Top-level `piclab` parser and subcommand dispatch. |
+| `src/piclab/cliui.py` | Shared color resolution, pager output, and JSON error rendering. |
 | `src/piclab/organize/__init__.py` | Organizer package marker. |
 | `src/piclab/organize/cli.py` | `organize` subcommand parser and execution adapter. |
 | `src/piclab/organize/models.py` | Roles, extension constants, source files, asset units, and metadata models. |
@@ -146,7 +147,7 @@ flowchart LR
 | `src/piclab/organize/routing.py` | Library and collection directories, final exports, and master sets. |
 | `src/piclab/organize/planner.py` | Decision data and deterministic plan construction. |
 | `src/piclab/organize/prompts.py` | Interactive decisions, orphan deletion, and apply confirmation. |
-| `src/piclab/organize/ui.py` | Color, pager, text plans, JSON plans, and result rendering. |
+| `src/piclab/organize/ui.py` | Text plans, JSON plans, and result rendering; shared terminal helpers come from `src/piclab/cliui.py`. |
 | `src/piclab/organize/executor.py` | Atomic moves, verified copies, journal, resume, renames, and cleanup. |
 
 ## Limitations and future enhancements
